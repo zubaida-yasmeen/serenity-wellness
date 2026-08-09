@@ -1,7 +1,7 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import withAuth from '@/components/auth/withAuth';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
