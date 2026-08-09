@@ -22,16 +22,6 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
-const indiaHelplines = [
-  { name: 'Vandrevala Foundation', number: '1860 266 2345', description: 'Available 24/7 across India for mental health support.', website: 'https://www.vandrevalafoundation.com' },
-  { name: 'iCall (TISS)', number: '022-25521111', description: 'Available Mon-Sat, 8 AM to 10 PM. Run by TISS.', website: 'https://icallhelpline.org' },
-  { name: 'Kiran Helpline', number: '1800-599-0019', description: 'Government of India national 24/7 mental health helpline.' },
-];
-
-const internationalHelplines = [
-  { name: 'Crisis Text Line', number: 'Text HOME to 741741', description: 'Connect with a volunteer Crisis Counselor (primarily USA/Canada/UK/Ireland).' },
-];
-
 function SupportHubPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -162,63 +152,6 @@ function SupportHubPage() {
                     </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          </section>
-
-          {/* Section 4: Immediate Help (Urgent) */}
-          <section className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-rose-100 rounded-xl text-rose-600">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <div className="space-y-0.5">
-                <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Need Immediate Help?</h2>
-                <p className="text-slate-500 text-sm italic">If you feel unsafe or think you may hurt yourself or someone else, please get immediate human support.</p>
-              </div>
-            </div>
-
-            <Card className="shadow-2xl border-none bg-white rounded-[3rem] overflow-hidden">
-              <div className="p-8 bg-rose-500 text-white flex flex-col md:flex-row items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-bold italic">Urgent Support Services</h3>
-                  <p className="text-rose-100 text-sm">Verified helplines available in India.</p>
-                </div>
-                <Badge className="bg-white/20 text-white border-white/40 uppercase tracking-widest text-[10px] py-1 px-3">Priority Pathway</Badge>
-              </div>
-              <CardContent className="p-8 space-y-4">
-                {indiaHelplines.map((line, idx) => (
-                  <div key={idx} className="group flex flex-col md:flex-row md:items-center justify-between p-6 bg-slate-50 rounded-[2rem] border border-slate-100 hover:border-rose-200 transition-all gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Badge className="bg-white text-rose-500 border-rose-100 text-[9px] uppercase font-black tracking-tight">India Verified</Badge>
-                        <h4 className="font-bold text-slate-800 group-hover:text-rose-600 transition-colors">{line.name}</h4>
-                      </div>
-                      <p className="text-xs text-slate-500 leading-snug">{line.description}</p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button className="rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black uppercase tracking-widest gap-2 px-8 h-12 shadow-lg shadow-rose-100">
-                        <Phone className="w-4 h-4" />
-                        {line.number}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                
-                <div className="pt-8 mt-4 border-t border-slate-100">
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-4">International Reference</p>
-                  {internationalHelplines.map((line, idx) => (
-                    <div key={idx} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white rounded-2xl border border-slate-50 gap-4">
-                      <div>
-                        <h5 className="text-xs font-bold text-slate-700">{line.name}</h5>
-                        <p className="text-[10px] text-slate-400 italic">{line.description}</p>
-                      </div>
-                      <Badge variant="outline" className="text-[10px] h-8 px-4 rounded-xl border-slate-200 text-slate-500 font-bold uppercase tracking-tight">
-                        {line.number}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
               </CardContent>
             </Card>
           </section>
