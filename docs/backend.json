@@ -16,7 +16,8 @@
         "onboardingComplete": { "type": "boolean" },
         "badges": { "type": "array", "items": { "type": "string" } },
         "journalStreak": { "type": "number" },
-        "lastJournalDate": { "type": "string" }
+        "lastJournalDate": { "type": "string" },
+        "emergencyContact": { "type": "string", "description": "Name or number of a trusted personal contact" }
       }
     },
     "Assessment": {

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -27,7 +26,7 @@ import {
   Loader2, 
   Save, 
   AlertCircle,
-  GraduationCap
+  LifeBuoy
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -52,7 +51,8 @@ function ProfilePage() {
     displayName: '',
     age: '',
     gender: '',
-    grade: ''
+    grade: '',
+    emergencyContact: ''
   });
 
   useEffect(() => {
@@ -61,7 +61,8 @@ function ProfilePage() {
         displayName: profile.displayName || '',
         age: profile.age?.toString() || '',
         gender: profile.gender || '',
-        grade: profile.grade?.toString() || ''
+        grade: profile.grade?.toString() || '',
+        emergencyContact: profile.emergencyContact || ''
       });
     }
   }, [profile, isLoading]);
@@ -72,12 +73,12 @@ function ProfilePage() {
 
     setIsSaving(true);
     try {
-      // Use setDocumentNonBlocking with merge: true to handle both initial creation and updates safely
       setDocumentNonBlocking(userRef, {
         displayName: formData.displayName,
         age: parseInt(formData.age) || 0,
         gender: formData.gender,
         grade: parseInt(formData.grade) || 0,
+        emergencyContact: formData.emergencyContact
       }, { merge: true });
       
       toast({ title: "Profile Updated", description: "Your changes have been saved." });
@@ -116,7 +117,7 @@ function ProfilePage() {
       <main className="flex-1 p-6 md:p-10">
         <div className="max-w-4xl mx-auto space-y-8">
           <header className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Identity Settings</h1>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight italic">Identity Settings</h1>
             <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-sky-50 rounded-full text-[10px] font-black uppercase text-sky-600 tracking-widest border border-sky-100">
               <ShieldCheck className="w-3 h-3" /> Secure Account
             </div>
@@ -154,7 +155,7 @@ function ProfilePage() {
                   <UserIcon className="w-4 h-4 text-sky-500" />
                   <CardTitle className="text-lg font-bold">Adolescent Data Profile</CardTitle>
                 </div>
-                <CardDescription>Demographic variables used for accurate ML risk screening.</CardDescription>
+                <CardDescription>Basic details help calibrate your wellness patterns.</CardDescription>
               </CardHeader>
               <CardContent className="p-10">
                 <form onSubmit={handleSave} className="space-y-8">
@@ -168,7 +169,7 @@ function ProfilePage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Current Grade (GSHS de_grade)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Current Grade</Label>
                       <Select value={formData.grade} onValueChange={(val) => setFormData({...formData, grade: val})}>
                         <SelectTrigger className="h-12 bg-slate-50 border-slate-100 rounded-xl">
                           <SelectValue placeholder="Select Grade" />
@@ -183,7 +184,7 @@ function ProfilePage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Age (GSHS de_age)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Age</Label>
                       <Input 
                         type="number"
                         value={formData.age} 
@@ -192,7 +193,7 @@ function ProfilePage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Biological Sex (GSHS de_sex)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Biological Sex</Label>
                       <Select value={formData.gender} onValueChange={(val) => setFormData({...formData, gender: val})}>
                         <SelectTrigger className="h-12 bg-slate-50 border-slate-100 rounded-xl">
                           <SelectValue placeholder="Select Sex" />
@@ -203,6 +204,25 @@ function ProfilePage() {
                           <SelectItem value="other">Other / Prefer not to say</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 pt-6 border-t border-slate-50">
+                    <div className="flex items-center gap-2">
+                      <LifeBuoy className="w-4 h-4 text-rose-500" />
+                      <h4 className="text-sm font-bold text-slate-800 italic">Emergency Support Info</h4>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Personal Emergency Contact</Label>
+                      <Input 
+                        placeholder="Ex: Mom (9876543210)"
+                        value={formData.emergencyContact} 
+                        onChange={(e) => setFormData({...formData, emergencyContact: e.target.value})} 
+                        className="h-12 bg-slate-50 border-slate-100 rounded-xl"
+                      />
+                      <p className="text-[10px] text-slate-400 font-medium italic">
+                        This contact will be easily accessible from your Support Hub in case of urgent need.
+                      </p>
                     </div>
                   </div>
 
