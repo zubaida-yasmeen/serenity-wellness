@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -6,10 +7,12 @@
       "type": "object",
       "properties": {
         "displayName": { "type": "string" },
+        "fullName": { "type": "string" },
         "email": { "type": "string" },
         "role": { "type": "string", "enum": ["user", "admin"] },
         "age": { "type": "number", "description": "GSHS de_age" },
         "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "GSHS de_sex" },
+        "biologicalSex": { "type": "string", "enum": ["male", "female", "other"] },
         "grade": { "type": "number", "description": "GSHS de_grade (8-12)" },
         "photoURL": { "type": "string" },
         "wellnessScore": { "type": "number" },
@@ -17,7 +20,10 @@
         "badges": { "type": "array", "items": { "type": "string" } },
         "journalStreak": { "type": "number" },
         "lastJournalDate": { "type": "string" },
-        "emergencyContact": { "type": "string", "description": "Name or number of a trusted personal contact" }
+        "lastActivity": { "type": "string" },
+        "emergencyContact": { "type": "string", "description": "Name or number of a trusted personal contact" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
     "Assessment": {
@@ -42,7 +48,16 @@
             "pf_b_parunderstood": { "type": "string" }
           }
         },
-        "prediction": { "type": "object", "description": "Placeholder for genuine ML inference results." },
+        "prediction": { 
+          "type": "object",
+          "properties": {
+            "riskLevel": { "type": "string" },
+            "riskScore": { "type": "number" },
+            "threshold": { "type": "number" },
+            "modelVersion": { "type": "string" },
+            "explanation": { "type": "object" }
+          }
+        },
         "timestamp": { "type": "string", "format": "date-time" }
       },
       "required": ["responses", "timestamp"]
@@ -57,7 +72,7 @@
         "sleepHours": { "type": "number" },
         "timestamp": { "type": "string", "format": "date-time" }
       },
-      "required": ["mood", "stressLevel", "sleepHours", "timestamp"]
+      "required": ["mood", "stressLevel", "timestamp"]
     },
     "HabitLog": {
       "title": "Habit Log",
@@ -77,7 +92,11 @@
       "title": "Journal Entry", 
       "description": "Private thoughts logged by the user.", 
       "type": "object", 
-      "properties": { "content": { "type": "string" }, "timestamp": { "type": "string", "format": "date-time" } }, 
+      "properties": { 
+        "content": { "type": "string" }, 
+        "timestamp": { "type": "string", "format": "date-time" },
+        "analysis": { "type": "object" }
+      }, 
       "required": ["content", "timestamp"] 
     }
   },

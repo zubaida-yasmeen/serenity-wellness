@@ -14,6 +14,7 @@ import { BookOpen, Plus, Loader2, Calendar, Brain, Sparkles, Activity, Smile, Mi
 import { useToast } from '@/hooks/use-toast';
 import { analyzeJournal, type AnalyzeJournalOutput } from '@/ai/flows/analyze-journal';
 import { EmotionChart } from '@/components/journal/emotion-chart';
+import { Badge } from '@/components/ui/badge';
 
 function JournalPage() {
   const { user } = useUser();
@@ -36,12 +37,9 @@ function JournalPage() {
         reco.lang = 'en-US';
 
         reco.onresult = (event: any) => {
-          let interimTranscript = '';
           for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) {
               setContent((prev) => prev + event.results[i][0].transcript + ' ');
-            } else {
-              interimTranscript += event.results[i][0].transcript;
             }
           }
         };
@@ -104,19 +102,19 @@ function JournalPage() {
     setAnalysis(null);
 
     try {
-      // 1. Save to Firestore
-      const colRef = collection(firestore, 'users', user.uid, 'journalEntries');
-      addDocumentNonBlocking(colRef, {
-        content,
-        timestamp: new Date().toISOString()
-      });
-
-      // 2. Perform AI Analysis
+      // 1. Perform AI Analysis first to save it
       const result = await analyzeJournal({ content });
       setAnalysis(result);
 
+      // 2. Save to Firestore with Analysis
+      const colRef = collection(firestore, 'users', user.uid, 'journalEntries');
+      addDocumentNonBlocking(colRef, {
+        content,
+        timestamp: new Date().toISOString(),
+        analysis: result
+      });
+
       // 3. Update Activity safely using setDocumentNonBlocking with merge: true
-      // This prevents the "Missing or insufficient permissions" if the profile doesn't exist.
       setDocumentNonBlocking(userRef, { 
         lastActivity: new Date().toISOString(),
         journalStreak: (entries?.length || 0) + 1
@@ -136,8 +134,25 @@ function JournalPage() {
         title: "Analysis Error",
         description: "We saved your entry, but couldn't perform the AI analysis right now.",
       });
+      
+      // Fallback: Save without analysis
+      const colRef = collection(firestore, 'users', user.uid, 'journalEntries');
+      addDocumentNonBlocking(colRef, {
+        content,
+        timestamp: new Date().toISOString()
+      });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleSelectPastEntry = (entry: any) => {
+    if (entry.analysis) {
+      setAnalysis(entry.analysis);
+      toast({ title: "Restoring Analysis", description: `Viewing reflection from ${format(new Date(entry.timestamp), 'MMM d')}` });
+    } else {
+      setAnalysis(null);
+      toast({ title: "No Analysis", description: "This reflection doesn't have a saved analysis." });
     }
   };
 
@@ -187,7 +202,7 @@ function JournalPage() {
                       <div className="absolute top-4 right-4 flex items-center gap-2">
                         <span className="flex h-3 w-3 relative">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-sky-50"></span>
                         </span>
                         <span className="text-[10px] font-black uppercase text-sky-500 tracking-widest">Live Transcribing</span>
                       </div>
@@ -228,20 +243,37 @@ function JournalPage() {
                 ) : (
                   <div className="grid gap-4">
                     {entries?.map((entry) => (
-                      <Card key={entry.id} className="shadow-sm border-slate-200 hover:border-sky-100 transition-all group rounded-2xl bg-white">
+                      <Card 
+                        key={entry.id} 
+                        className="shadow-sm border-slate-200 hover:border-sky-200 cursor-pointer transition-all group rounded-2xl bg-white"
+                        onClick={() => handleSelectPastEntry(entry)}
+                      >
                         <CardContent className="p-6">
                           <div className="flex items-start justify-between mb-4">
-                            <div className="flex items-center gap-2 text-xs font-black text-sky-600 uppercase tracking-[0.15em]">
-                              <Calendar className="w-3 h-3" />
-                              {format(new Date(entry.timestamp), 'MMMM d, yyyy')}
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 text-xs font-black text-sky-600 uppercase tracking-[0.15em]">
+                                <Calendar className="w-3 h-3" />
+                                {format(new Date(entry.timestamp), 'MMMM d, yyyy')}
+                              </div>
+                              {entry.analysis?.mood && (
+                                <Badge variant="outline" className="bg-sky-50 text-sky-600 border-sky-100 text-[9px] font-black uppercase tracking-widest">
+                                  {entry.analysis.mood}
+                                </Badge>
+                              )}
                             </div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase">
                               {format(new Date(entry.timestamp), 'h:mm a')}
                             </span>
                           </div>
-                          <p className="text-slate-700 leading-relaxed whitespace-pre-wrap text-sm italic">
+                          <p className="text-slate-700 leading-relaxed whitespace-pre-wrap text-sm italic line-clamp-3">
                             "{entry.content}"
                           </p>
+                          {entry.analysis && (
+                            <div className="mt-4 pt-4 border-t border-slate-50 flex items-center gap-2">
+                              <Sparkles className="w-3 h-3 text-sky-400" />
+                              <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Click to view deep analysis</span>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     ))}
@@ -255,9 +287,9 @@ function JournalPage() {
                 <CardHeader className="bg-sky-500 text-white pt-8 px-8">
                   <div className="flex items-center gap-2 mb-2">
                     <Brain className="w-5 h-5" />
-                    <CardTitle className="text-lg font-bold italic">Latest AI Analysis</CardTitle>
+                    <CardTitle className="text-lg font-bold italic">AI Analysis</CardTitle>
                   </div>
-                  <p className="text-xs text-sky-100 opacity-80 uppercase tracking-widest font-bold">Deep Emotional Extraction</p>
+                  <p className="text-xs text-sky-100 opacity-80 uppercase tracking-widest font-bold">Historical & Real-time Trends</p>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
                   {!analysis ? (
@@ -266,7 +298,7 @@ function JournalPage() {
                         <Sparkles className="w-8 h-8" />
                       </div>
                       <p className="text-sm text-slate-400 font-medium px-4">
-                        Save a new reflection to see a detailed emotional distribution and wellness suggestions.
+                        Select a past reflection or save a new one to see detailed emotional insights.
                       </p>
                     </div>
                   ) : (
