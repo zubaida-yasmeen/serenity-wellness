@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -8,7 +7,7 @@ import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@
 import { collection, query, orderBy, limit, doc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Printer, Download, Flower2, TrendingUp, Brain, FileText, AlertCircle } from 'lucide-react';
+import { Printer, Flower2, TrendingUp, Brain, FileText, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { 
   LineChart, 
@@ -19,6 +18,7 @@ import {
   ResponsiveContainer 
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
+import { MODEL_VERSION } from '@/lib/ml/inference-engine';
 
 function WellnessReport() {
   const { user } = useUser();
@@ -134,7 +134,7 @@ function WellnessReport() {
                     <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Latest Pattern Classification</p>
                     <p className="text-3xl font-black italic">{assessments?.[0]?.prediction?.riskLevel || 'N/A'}</p>
                     <p className="text-xs text-slate-400 font-medium italic mt-2">
-                      Model Version: {assessments?.[0]?.prediction?.modelVersion || 'GSHS-JAIPUR-2022-LR-L2-v1'}
+                      Model Version: {assessments?.[0]?.prediction?.modelVersion || MODEL_VERSION}
                     </p>
                   </div>
                 </div>
