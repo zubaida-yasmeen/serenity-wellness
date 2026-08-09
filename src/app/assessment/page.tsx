@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { Brain, ArrowRight, Loader2, AlertCircle, ShieldCheck, Sparkles, ChevronLeft, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { engineerFeatures } from '@/lib/ml/feature-engineer';
