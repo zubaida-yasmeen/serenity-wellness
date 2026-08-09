@@ -11,7 +11,7 @@ import {
   useMemoFirebase,
   setDocumentNonBlocking 
 } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -48,7 +48,7 @@ function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
-    displayName: '',
+    fullName: '',
     age: '',
     gender: '',
     grade: '',
@@ -58,9 +58,9 @@ function ProfilePage() {
   useEffect(() => {
     if (!isLoading && profile) {
       setFormData({
-        displayName: profile.displayName || '',
+        fullName: profile.fullName || profile.displayName || '',
         age: profile.age?.toString() || '',
-        gender: profile.gender || '',
+        gender: profile.gender || profile.biologicalSex || '',
         grade: profile.grade?.toString() || '',
         emergencyContact: profile.emergencyContact || ''
       });
@@ -74,11 +74,14 @@ function ProfilePage() {
     setIsSaving(true);
     try {
       setDocumentNonBlocking(userRef, {
-        displayName: formData.displayName,
+        fullName: formData.fullName,
+        displayName: formData.fullName,
         age: parseInt(formData.age) || 0,
         gender: formData.gender,
+        biologicalSex: formData.gender,
         grade: parseInt(formData.grade) || 0,
-        emergencyContact: formData.emergencyContact
+        emergencyContact: formData.emergencyContact,
+        updatedAt: serverTimestamp()
       }, { merge: true });
       
       toast({ title: "Profile Updated", description: "Your changes have been saved." });
@@ -108,7 +111,7 @@ function ProfilePage() {
   };
 
   if (loadError) {
-    return <div className="flex items-center justify-center min-h-screen"><AlertCircle className="text-rose-500" /></div>;
+    return <div className="flex items-center justify-center min-h-screen bg-slate-50"><AlertCircle className="text-rose-500" /></div>;
   }
 
   return (
@@ -143,7 +146,7 @@ function ProfilePage() {
                   <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-xl font-bold text-slate-900">{profile?.displayName || 'Wellness User'}</h3>
+                  <h3 className="text-xl font-bold text-slate-900">{profile?.fullName || 'Wellness User'}</h3>
                   <p className="text-sm text-slate-400 font-medium">{user?.email}</p>
                 </div>
               </CardContent>
@@ -163,8 +166,8 @@ function ProfilePage() {
                     <div className="space-y-2">
                       <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
                       <Input 
-                        value={formData.displayName} 
-                        onChange={(e) => setFormData({...formData, displayName: e.target.value})} 
+                        value={formData.fullName} 
+                        onChange={(e) => setFormData({...formData, fullName: e.target.value})} 
                         className="h-12 bg-slate-50 border-slate-100 rounded-xl"
                       />
                     </div>

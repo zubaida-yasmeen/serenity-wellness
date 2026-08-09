@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -25,13 +24,24 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await initiateEmailSignIn(auth, email, password);
+      const credential = await initiateEmailSignIn(auth, email, password);
+      
+      if (!credential.user.emailVerified) {
+        router.push('/verify-email');
+        return;
+      }
+
       router.push('/dashboard');
     } catch (error: any) {
+      let message = "Incorrect email or password.";
+      if (error.code === 'auth/user-not-found') message = "No account found with this email.";
+      if (error.code === 'auth/wrong-password') message = "Incorrect password.";
+      if (error.code === 'auth/invalid-email') message = "Please enter a valid email address.";
+
       toast({
         variant: "destructive",
         title: "Sign in failed",
-        description: error.message,
+        description: message,
       });
     } finally {
       setIsLoading(false);

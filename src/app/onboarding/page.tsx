@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -40,14 +40,11 @@ export default function OnboardingPage() {
       const userRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userRef, {
         age: ageNum,
-        gender: formData.gender,
+        gender: formData.gender, // Keep for model consistency
+        biologicalSex: formData.gender, // Required profile field
         grade: parseInt(formData.grade),
         onboardingComplete: true,
-        wellnessScore: 0,
-        journalStreak: 0,
-        role: 'user',
-        email: user.email,
-        displayName: user.displayName || 'Student',
+        updatedAt: serverTimestamp(),
         lastOnboarded: new Date().toISOString()
       }, { merge: true });
 
@@ -80,7 +77,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-sky-50/50 p-4">
-      <Card className="w-full max-w-md bg-white shadow-2xl border-none rounded-[2.5rem] relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <Card className="w-full max-w-md bg-white shadow-2xl border-none rounded-[2rem] relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="h-2 bg-sky-500" />
         <CardHeader className="text-center pt-12">
           <div className="flex justify-center mb-6">
@@ -111,7 +108,7 @@ export default function OnboardingPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Gender Identity</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Biological Sex</Label>
                 <Select onValueChange={(val) => setFormData({...formData, gender: val})} required>
                   <SelectTrigger className="h-14 bg-slate-50 border-slate-100 rounded-2xl font-bold">
                     <SelectValue placeholder="Select" />
