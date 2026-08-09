@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Refined Wellness Screening Page.
  * Uses question-by-question UX, neutral wording, and deterministic ML priority.
@@ -156,7 +155,7 @@ function AssessmentPage() {
                       <p className="text-[11px] text-slate-500 leading-relaxed italic group-hover:text-slate-700">{f.explanation}</p>
                     </div>
                   ))}
-                  <p className="text-[9px] text-slate-400 italic px-2">"Contribution" describes how an input affected the calculation, not necessarily a direct cause.</p>
+                  <p className="text-[9px] text-slate-400 italic px-2">"Model contribution describes how this input affected the calculation. It does not mean the factor caused the result."</p>
                 </div>
               </div>
 

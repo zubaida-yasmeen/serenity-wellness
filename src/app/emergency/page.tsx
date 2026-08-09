@@ -18,7 +18,9 @@ import {
   Users,
   ShieldCheck,
   ChevronRight,
-  Heart
+  Heart,
+  ExternalLink,
+  ShieldAlert
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -117,7 +119,82 @@ function SupportHubPage() {
             </div>
           </section>
 
-          {/* Section 3: Personal Emergency Contact */}
+          {/* Section 3: Emergency Helplines (Re-inserted for safety continuity) */}
+          <section className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-100 rounded-xl text-rose-600">
+                <ShieldAlert className="w-6 h-6" />
+              </div>
+              <div className="space-y-0.5">
+                <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Urgent Support Services</h2>
+                <p className="text-slate-500 text-sm">Verified helplines available across India.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="rounded-[2rem] border-rose-100 bg-white overflow-hidden shadow-sm hover:shadow-md transition-all">
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Badge className="bg-rose-500 text-white border-none uppercase text-[10px] font-black">24/7 Priority</Badge>
+                    <Badge variant="outline" className="border-rose-100 text-rose-600 text-[10px] uppercase font-bold">India Verified</Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-lg font-black italic text-slate-900 uppercase tracking-tighter">Vandrevala Foundation</h4>
+                    <p className="text-xs text-slate-500 leading-relaxed">Multilingual psychological support available 24/7 via call or chat.</p>
+                  </div>
+                  <div className="pt-2">
+                    <Button asChild className="w-full h-12 bg-rose-500 hover:bg-rose-600 text-white font-bold gap-3 rounded-xl shadow-lg shadow-rose-100">
+                      <a href="tel:18602662345">
+                        <Phone className="w-4 h-4" />
+                        1860 266 2345
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="rounded-[2rem] border-slate-100 bg-white overflow-hidden shadow-sm hover:shadow-md transition-all">
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Badge className="bg-sky-500 text-white border-none uppercase text-[10px] font-black">TISS Run</Badge>
+                    <Badge variant="outline" className="border-sky-100 text-sky-600 text-[10px] uppercase font-bold">India Verified</Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-lg font-black italic text-slate-900 uppercase tracking-tighter">iCall (TISS)</h4>
+                    <p className="text-xs text-slate-500 leading-relaxed">Mon-Sat, 8 AM - 10 PM. Professional counselor support.</p>
+                  </div>
+                  <div className="pt-2">
+                    <Button asChild className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-bold gap-3 rounded-xl shadow-lg">
+                      <a href="tel:02225521111">
+                        <Phone className="w-4 h-4" />
+                        022-25521111
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <div className="p-6 bg-slate-900 text-white rounded-[2rem] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-8 opacity-10">
+                 <ShieldCheck className="w-32 h-32" />
+               </div>
+               <div className="relative z-10 flex gap-4 items-center">
+                 <div className="p-3 bg-emerald-500/20 rounded-2xl">
+                    <Phone className="w-6 h-6 text-emerald-400" />
+                 </div>
+                 <div>
+                    <h4 className="font-bold text-lg">Tele-MANAS (NIMHANS)</h4>
+                    <p className="text-slate-400 text-xs font-medium">Government of India National 24/7 Mental Health Helpline</p>
+                 </div>
+               </div>
+               <Button asChild className="relative z-10 h-12 px-10 bg-emerald-500 hover:bg-emerald-600 text-white font-black uppercase tracking-widest rounded-xl">
+                  <a href="tel:14416">Call 14416</a>
+               </Button>
+            </div>
+          </section>
+
+          {/* Section 4: Personal Emergency Contact */}
           <section className="space-y-6">
             <Card className="shadow-sm border-slate-200 rounded-[2.5rem] overflow-hidden bg-white">
               <CardHeader className="bg-slate-900 text-white p-8">
@@ -160,7 +237,7 @@ function SupportHubPage() {
             <h3 className="text-white text-2xl font-black italic tracking-tight italic">"Strength is asking for help when things feel heavy."</h3>
             <div className="space-y-4">
               <p className="text-slate-400 text-[10px] uppercase font-black tracking-[0.2em] max-w-2xl mx-auto leading-relaxed">
-                Medical Disclaimer: Serenity is an adolescent wellness guide based on survey patterns. It is NOT a clinical diagnosis, medical service, or replacement for human care.
+                Medical Disclaimer: Serenity is an adolescent wellness informational guide based on survey patterns. It is NOT a clinical diagnosis, medical service, or replacement for human care.
               </p>
             </div>
           </footer>
