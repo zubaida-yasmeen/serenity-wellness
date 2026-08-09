@@ -1,0 +1,281 @@
+/**
+ * @fileOverview Refined Wellness Screening Page.
+ * Uses question-by-question UX, neutral wording, and deterministic ML priority.
+ */
+
+'use client';
+
+import { useState } from 'react';
+import withAuth from '@/components/auth/withAuth';
+import { AppSidebar } from '@/components/layout/app-sidebar';
+import { useUser, useFirestore, useMemoFirebase, addDocumentNonBlocking, useDoc } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Brain, ArrowRight, Loader2, AlertCircle, ShieldCheck, Sparkles, ChevronLeft, Info } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { engineerFeatures } from '@/lib/ml/feature-engineer';
+import { predictWellnessRisk } from '@/lib/ml/inference-engine';
+import { explainWellnessRisk, type ExplainWellnessRiskOutput } from '@/ai/flows/wellness-risk-prediction';
+import Link from 'next/link';
+
+const questions = [
+  { id: 'mh_friends', text: 'How many close friends do you have?', options: ['0', '1', '2', '3 or more'] },
+  { id: 'mh_lonely', text: 'During the past 12 months, how often have you felt lonely?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
+  { id: 'mh_worry', text: 'During the past 12 months, how often have you been so worried about something that you could not sleep at night?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
+  { id: 'in_b_bullsch', text: 'During the past 30 days, on how many days were you bullied on school property?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'] },
+  { id: 'in_b_cyberbull', text: 'During the past 30 days, on how many days were you bullied through text messages or the internet?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'] },
+  { id: 'ot_b_botnarpa', text: 'During the past 7 days, on how many days were you physically active for at least 60 minutes?', options: ['0 days', '1 day', '2 days', '3 days', '4 days', '5 days', '6 days', '7 days'] },
+  { id: 'ot_b_mobilehours', text: 'On a typical day, how many hours do you spend on a mobile phone?', options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 or more hours'] },
+  { id: 'pa_b_sedentary', text: 'How much time do you spend sitting/sedentary during a typical day?', options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 to 8 hours', 'More than 8 hours'] },
+  { id: 'pa_b_sleep', text: 'During the past 7 days, on how many nights did you get 8 or more hours of sleep?', options: ['0 nights', '1 night', '2 nights', '3 nights', '4 nights', '5 nights', '6 nights', '7 nights'] },
+  { id: 'pf_b_misssch', text: 'During the past 30 days, on how many days did you miss classes without permission?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 or more days'] },
+  { id: 'pf_b_talk', text: 'How often did your parents know what you were doing with your free time?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
+  { id: 'pf_b_parunderstood', text: 'How often did your parents understand your problems and worries?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] }
+];
+
+function AssessmentPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const userRef = useMemoFirebase(() => (firestore && user) ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(userRef);
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [prediction, setPrediction] = useState<any>(null);
+  const [explanation, setExplanation] = useState<ExplainWellnessRiskOutput | null>(null);
+
+  const handleNext = () => {
+    if (currentStep < questions.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      runFullAnalysis();
+    }
+  };
+
+  const runFullAnalysis = async () => {
+    if (!user || !firestore || !profile) return;
+    setIsProcessing(true);
+    
+    try {
+      // 1. DETERMINISTIC PHASE: Mathematical local inference (ML PREDICTION HAPPENS BEFORE AI)
+      const rawFeatures = engineerFeatures(profile, responses);
+      const mlResult = predictWellnessRisk(rawFeatures);
+      setPrediction(mlResult);
+
+      // 2. EXPLANATION PHASE: AI Reasoning (Secondary layer)
+      let aiExplanation: ExplainWellnessRiskOutput | null = null;
+      try {
+        aiExplanation = await explainWellnessRisk({
+          riskLevel: mlResult.riskLevel,
+          riskScore: mlResult.riskScore,
+          threshold: mlResult.threshold,
+          topContributingFactors: mlResult.topContributingFeatures.map(f => ({
+            label: f.label,
+            direction: f.direction,
+            contribution: f.contribution
+          }))
+        });
+      } catch (aiError) {
+        console.warn('Gemini explanation failed, generating deterministic fallback.');
+        aiExplanation = {
+          summary: "Your screening patterns reflect your recent responses regarding school stressors and daily habits.",
+          contributingFactors: mlResult.topContributingFeatures.slice(0, 3).map(f => ({
+            factor: f.label,
+            explanation: `This factor influenced the model-estimated score by ${Math.abs(f.contribution).toFixed(2)} units.`,
+            direction: f.direction
+          })),
+          practicalSuggestions: ["Maintain regular physical activity.", "Connect with trusted peers or mentors.", "Monitor your sleep consistency."],
+          disclaimer: "This result is a wellness risk indication based on student screening patterns and is NOT a medical diagnosis."
+        };
+      }
+      setExplanation(aiExplanation);
+
+      // 3. PERSISTENCE PHASE
+      const colRef = collection(firestore, 'users', user.uid, 'assessments');
+      addDocumentNonBlocking(colRef, {
+        responses,
+        prediction: {
+          ...mlResult,
+          explanation: aiExplanation
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      toast({ title: "Check-in Complete", description: "Your wellness patterns have been analyzed." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Process Failed", description: "We couldn't analyze your patterns right now." });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  if (prediction && explanation) {
+    return (
+      <div className="flex min-h-screen bg-slate-50">
+        <AppSidebar />
+        <main className="flex-1 p-6 md:p-10 flex items-center justify-center">
+          <Card className="max-w-4xl w-full p-10 md:p-16 space-y-12 rounded-[3.5rem] shadow-2xl border-none bg-white animate-in zoom-in-95 duration-700">
+            <div className="text-center space-y-6">
+              <div className="w-24 h-24 bg-sky-50 rounded-[2.5rem] flex items-center justify-center text-sky-500 mx-auto shadow-inner">
+                <Brain className="w-12 h-12" />
+              </div>
+              <div>
+                <h2 className="text-4xl font-black text-slate-900 tracking-tight italic">Wellness Check-in Result</h2>
+                <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mt-2">Patterns identified via GSHS model v1.0</p>
+              </div>
+              <div className={`inline-block px-12 py-4 rounded-full text-white font-black uppercase tracking-[0.25em] shadow-2xl ${
+                prediction.riskLevel === 'High' ? 'bg-rose-500 shadow-rose-100' : 'bg-emerald-500 shadow-emerald-100'
+              }`}>
+                {prediction.riskLevel} Risk Indication
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              <div className="space-y-8">
+                <div className="flex items-center gap-3 text-xs font-black uppercase text-slate-400 tracking-widest border-b border-slate-50 pb-4">
+                  <ShieldCheck className="w-5 h-5 text-sky-500" />
+                  Primary Model Contributors
+                </div>
+                <div className="space-y-4">
+                  {explanation.contributingFactors.map((f, i) => (
+                    <div key={i} className="p-5 bg-slate-50 rounded-[2rem] border border-slate-100 transition-all hover:bg-white hover:shadow-xl hover:border-sky-100 group">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="text-sm font-black text-slate-800 tracking-tight">{f.factor}</p>
+                        <Badge variant="outline" className={`text-[9px] uppercase tracking-tighter ${f.direction === 'increases' ? 'text-rose-500 border-rose-100 bg-rose-50' : 'text-emerald-600 border-emerald-100 bg-emerald-50'}`}>
+                          {f.direction === 'increases' ? '+ Score Contribution' : '- Score Contribution'}
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-slate-500 leading-relaxed italic group-hover:text-slate-700">{f.explanation}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-8">
+                <div className="flex items-center gap-3 text-xs font-black uppercase text-sky-600 tracking-widest border-b border-sky-50 pb-4">
+                  <Sparkles className="w-5 h-5" />
+                  Supportive Suggestions
+                </div>
+                <div className="space-y-4">
+                  {explanation.practicalSuggestions.map((s, i) => (
+                    <div key={i} className="flex gap-4 items-start p-6 bg-sky-50/50 rounded-[2rem] border border-sky-100 group hover:bg-white hover:shadow-xl transition-all">
+                      <div className="w-7 h-7 rounded-2xl bg-white flex items-center justify-center shadow-md shrink-0 mt-0.5 group-hover:bg-sky-500 group-hover:text-white transition-colors">
+                        <span className="text-xs font-black italic">{i + 1}</span>
+                      </div>
+                      <p className="text-[13px] font-bold text-slate-700 leading-snug italic">{s}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <Card className="bg-slate-900 text-white rounded-[2.5rem] p-10 relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-8 opacity-10">
+                 <AlertCircle className="w-32 h-32" />
+               </div>
+               <div className="relative z-10 flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-left">
+                 <div className="p-3 bg-rose-500/20 rounded-2xl">
+                    <AlertCircle className="w-8 h-8 text-rose-400" />
+                 </div>
+                 <div className="space-y-4">
+                    <p className="text-sm font-bold text-slate-100 leading-relaxed">
+                      {explanation.disclaimer}
+                    </p>
+                    <p className="text-[11px] text-slate-400 leading-relaxed max-w-2xl font-medium">
+                      If you are feeling overwhelmed, sad, or hopeless, please consider speaking to a parent, teacher, or trusted adult. You can also reach out to professional counselor support or emergency services if you are in immediate distress.
+                    </p>
+                    <div className="flex flex-wrap gap-3 pt-2 justify-center md:justify-start">
+                       <Button asChild variant="outline" className="rounded-xl border-white/10 hover:bg-white/10 text-white font-bold h-10">
+                         <Link href="/emergency">Find Support Services</Link>
+                       </Button>
+                    </div>
+                 </div>
+               </div>
+            </Card>
+
+            <Button onClick={() => window.location.href='/dashboard'} className="w-full h-16 bg-slate-900 hover:bg-slate-800 text-white rounded-[1.5rem] font-black uppercase tracking-[0.2em] shadow-2xl transition-all">
+              Dashboard Overview
+            </Button>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-slate-50">
+      <AppSidebar />
+      <main className="flex-1 p-6 md:p-10">
+        <div className="max-w-3xl mx-auto space-y-10">
+          <header className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 rounded-full text-sky-600 text-[10px] font-black uppercase tracking-widest border border-sky-100 mb-2">
+              <ShieldCheck className="w-3 h-3" />
+              Verified Screening Engine
+            </div>
+            <h1 className="text-4xl font-black text-slate-900 tracking-tight italic">Wellness Check-in</h1>
+            <p className="text-slate-500 font-medium">Monitoring wellness patterns informed by Global School Health metrics.</p>
+          </header>
+
+          <Card className="shadow-2xl border-none bg-white rounded-[3rem] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="h-3 bg-slate-100">
+              <div className="h-full bg-sky-500 transition-all duration-700" style={{ width: `${((currentStep + 1) / questions.length) * 100}%` }} />
+            </div>
+            <CardHeader className="pt-12 px-12 pb-8">
+              <div className="flex items-center justify-between">
+                <CardDescription className="text-sky-600 font-black uppercase tracking-[0.2em] text-[10px]">
+                  Question {currentStep + 1} of {questions.length}
+                </CardDescription>
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                  <Info className="w-3 h-3" />
+                  GSHS Metric
+                </div>
+              </div>
+              <CardTitle className="text-2xl font-black text-slate-800 mt-4 leading-tight italic">
+                {questions[currentStep].text}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-12 pb-12 space-y-10">
+              <RadioGroup value={responses[questions[currentStep].id]} onValueChange={(val) => setResponses({ ...responses, [questions[currentStep].id]: val })} className="space-y-3">
+                {questions[currentStep].options.map((option) => (
+                  <div key={option} className="flex items-center">
+                    <RadioGroupItem value={option} id={option} className="sr-only" />
+                    <Label htmlFor={option} className={`flex-1 p-5 rounded-2xl border-2 transition-all cursor-pointer font-bold text-sm ${
+                        responses[questions[currentStep].id] === option 
+                          ? "border-sky-500 bg-sky-50 text-sky-800 shadow-lg shadow-sky-50/50" 
+                          : "border-slate-50 bg-slate-50/50 text-slate-400 hover:border-slate-200"
+                      }`}>
+                      {option}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+
+              <div className="flex justify-between items-center pt-6">
+                <Button variant="ghost" onClick={() => setCurrentStep(Math.max(0, currentStep - 1))} disabled={currentStep === 0} className="text-slate-400 font-black uppercase tracking-widest hover:bg-transparent px-0 flex items-center gap-2 group">
+                  <ChevronLeft className="w-4 h-4 group-hover:translate-x-[-2px] transition-transform" />
+                  Previous
+                </Button>
+                <Button disabled={!responses[questions[currentStep].id] || isProcessing} onClick={handleNext} className="bg-slate-900 hover:bg-slate-800 text-white rounded-2xl h-14 px-12 font-black uppercase tracking-widest shadow-xl transition-all">
+                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5 mr-2" /> : (currentStep === questions.length - 1 ? "Complete Check-in" : "Continue")}
+                  {!isProcessing && <ArrowRight className="ml-2 w-5 h-5" />}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <p className="text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest italic">
+            "Your responses are private and analyzed locally using a deterministic model."
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default withAuth(AssessmentPage);

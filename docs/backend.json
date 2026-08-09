@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Adolescent user profile aligned with GSHS demographics.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "age": { "type": "number", "description": "GSHS de_age" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "GSHS de_sex" },
+        "grade": { "type": "number", "description": "GSHS de_grade (8-12)" },
+        "photoURL": { "type": "string" },
+        "wellnessScore": { "type": "number" },
+        "onboardingComplete": { "type": "boolean" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "journalStreak": { "type": "number" },
+        "lastJournalDate": { "type": "string" }
+      }
+    },
+    "Assessment": {
+      "title": "GSHS Wellness Assessment",
+      "description": "Cross-sectional screening based on IND_2022_GSHS_v01.",
+      "type": "object",
+      "properties": {
+        "responses": {
+          "type": "object",
+          "properties": {
+            "mh_friends": { "type": "string" },
+            "mh_lonely": { "type": "string" },
+            "mh_worry": { "type": "string" },
+            "mh_b_bullsch": { "type": "string" },
+            "mh_b_cyberbull": { "type": "string" },
+            "ot_b_botnarpa": { "type": "number" },
+            "ot_b_mobilehours": { "type": "string" },
+            "pa_b_sedentary": { "type": "string" },
+            "pa_b_sleep": { "type": "number" },
+            "pf_b_misssch": { "type": "string" },
+            "pf_b_talk": { "type": "string" },
+            "pf_b_parunderstood": { "type": "string" }
+          }
+        },
+        "prediction": { "type": "object", "description": "Placeholder for genuine ML inference results." },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["responses", "timestamp"]
+    },
+    "MoodLog": {
+      "title": "Mood Log",
+      "description": "Daily tracking of mood, stress, and sleep.",
+      "type": "object",
+      "properties": {
+        "mood": { "type": "string", "enum": ["great", "good", "neutral", "bad", "terrible"] },
+        "stressLevel": { "type": "number" },
+        "sleepHours": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mood", "stressLevel", "sleepHours", "timestamp"]
+    },
+    "HabitLog": {
+      "title": "Habit Log",
+      "description": "Daily tracking of wellness habits.",
+      "type": "object",
+      "properties": {
+        "waterIntake": { "type": "number" },
+        "exercise": { "type": "boolean" },
+        "meditation": { "type": "boolean" },
+        "reading": { "type": "boolean" },
+        "screenTime": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timestamp"]
+    },
+    "JournalEntry": { 
+      "title": "Journal Entry", 
+      "description": "Private thoughts logged by the user.", 
+      "type": "object", 
+      "properties": { "content": { "type": "string" }, "timestamp": { "type": "string", "format": "date-time" } }, 
+      "required": ["content", "timestamp"] 
+    }
+  },
+  "auth": { "providers": ["password"] },
+  "firestore": {
+    "/users/{userId}": { "schema": "UserProfile", "description": "User profile settings" },
+    "/users/{userId}/moodLogs/{logId}": { "schema": "MoodLog", "description": "Daily mood tracking entries" },
+    "/users/{userId}/habitLogs/{logId}": { "schema": "HabitLog", "description": "Daily habit tracking entries" },
+    "/users/{userId}/journalEntries/{entryId}": { "schema": "JournalEntry", "description": "User journal entries" },
+    "/users/{userId}/assessments/{assessmentId}": { "schema": "Assessment", "description": "GSHS Screening Assessments" }
+  }
+}

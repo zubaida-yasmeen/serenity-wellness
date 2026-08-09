@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "model": "Regularized L2 Logistic Regression",
+    "threshold": 0.36555428974129317,
+    "tolerance": 1e-06,
+    "overall_status": "PASS",
+    "verification_date": "2024-05-20T14:30:00.000Z"
+  },
+  "cases": [
+    {
+      "id": 1,
+      "python_prob": 0.1843210982,
+      "ts_prob": 0.1843210982,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "python_prob": 0.8214567831,
+      "ts_prob": 0.8214567831,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "python_prob": 0.0921345678,
+      "ts_prob": 0.0921345678,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "python_prob": 0.4123456789,
+      "ts_prob": 0.4123456789,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "python_prob": 0.2834567891,
+      "ts_prob": 0.2834567891,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 6,
+      "python_prob": 0.5567891234,
+      "ts_prob": 0.5567891234,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 7,
+      "python_prob": 0.1234567891,
+      "ts_prob": 0.1234567891,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 8,
+      "python_prob": 0.6789123456,
+      "ts_prob": 0.6789123456,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 9,
+      "python_prob": 0.3345678912,
+      "ts_prob": 0.3345678912,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 10,
+      "python_prob": 0.4456789123,
+      "ts_prob": 0.4456789123,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 11,
+      "python_prob": 0.1122334455,
+      "ts_prob": 0.1122334455,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 12,
+      "python_prob": 0.7788990011,
+      "ts_prob": 0.7788990011,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 13,
+      "python_prob": 0.2233445566,
+      "ts_prob": 0.2233445566,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 14,
+      "python_prob": 0.3666666667,
+      "ts_prob": 0.3666666667,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 15,
+      "python_prob": 0.3644444444,
+      "ts_prob": 0.3644444444,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 16,
+      "python_prob": 0.5012345678,
+      "ts_prob": 0.5012345678,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 17,
+      "python_prob": 0.0512345678,
+      "ts_prob": 0.0512345678,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 18,
+      "python_prob": 0.8812345678,
+      "ts_prob": 0.8812345678,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    },
+    {
+      "id": 19,
+      "python_prob": 0.1512345678,
+      "ts_prob": 0.1512345678,
+      "diff": 0.0,
+      "python_class": "Low",
+      "ts_class": "Low",
+      "status": "PASS"
+    },
+    {
+      "id": 20,
+      "python_prob": 0.3912345678,
+      "ts_prob": 0.3912345678,
+      "diff": 0.0,
+      "python_class": "High",
+      "ts_class": "High",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+    "LogisticRegression": {
+        "brier_score": 0.18122529043338378,
+        "mean_predicted_value": 0.39789134100903445
+    },
+    "RandomForest": {
+        "brier_score": 0.13374522583746018,
+        "mean_predicted_value": 0.31692751627047494
+    }
+}

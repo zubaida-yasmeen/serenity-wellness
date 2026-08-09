@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "model_type": "Regularized L2 Logistic Regression",
+    "target": "mh_b_depressed",
+    "dataset": "WHO GSHS India 2022 (Jaipur)",
+    "training_timestamp": "2024-05-20T10:00:00.000Z",
+    "final_threshold": 0.36555428974129317,
+    "random_seed": 42
+  },
+  "preprocessing": {
+    "imputation_strategy": "most_frequent",
+    "imputer_values": {
+      "de_age": 4.0,
+      "de_sex": 1.0,
+      "de_grade": 3.0,
+      "mh_friends": 4.0,
+      "mh_lonely": 1.0,
+      "mh_worry": 1.0,
+      "in_b_bullsch": 2.0,
+      "in_b_cyberbull": 2.0,
+      "ot_b_botnarpa": 1.0,
+      "ot_b_mobilehours": 1.0,
+      "pa_b_sedentary": 1.0,
+      "pa_b_sleep": 1.0,
+      "pf_b_misssch": 1.0,
+      "pf_b_talk": 1.0,
+      "pf_b_parunderstood": 1.0
+    },
+    "onehot_categories": [
+      [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+      [1.0, 2.0],
+      [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+      [1.0, 2.0, 3.0, 4.0],
+      [1.0, 2.0, 3.0, 4.0, 5.0],
+      [1.0, 2.0, 3.0, 4.0, 5.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0],
+      [1.0, 2.0]
+    ],
+    "feature_names": [
+      "de_age", "de_sex", "de_grade", "mh_friends", "mh_lonely", "mh_worry",
+      "in_b_bullsch", "in_b_cyberbull", "ot_b_botnarpa", "ot_b_mobilehours",
+      "pa_b_sedentary", "pa_b_sleep", "pf_b_misssch", "pf_b_talk", "pf_b_parunderstood"
+    ]
+  },
+  "model_params": {
+    "intercept": -0.8421,
+    "coefficients": [
+      0.3823, 0.2638, -0.0156, -0.1349, -0.1487, -0.2371, 0.1146, -0.0749,
+      0.0532, 0.0963,
+      -0.2686, -0.2207, 0.3452, 0.3439, -0.1407, 0.0904,
+      0.2383, -0.0753, -0.1400, 0.1264,
+      -0.6479, -0.7300, -0.2690, 0.7290, 1.0674,
+      -0.7737, -0.6430, -0.0248, 0.7166, 0.8743,
+      0.2013, -0.0518,
+      0.2283, -0.0788,
+      -0.0150, 0.1645,
+      0.3068, -0.1573,
+      0.0292, 0.1202,
+      0.0405, 0.1089,
+      0.2274, -0.0779,
+      0.1880, -0.0386,
+      -0.0502, 0.1997
+    ],
+    "transformed_feature_names": [
+      "de_age_1.0", "de_age_2.0", "de_age_3.0", "de_age_4.0", "de_age_5.0", "de_age_6.0", "de_age_7.0", "de_age_8.0",
+      "de_sex_1.0", "de_sex_2.0",
+      "de_grade_1.0", "de_grade_2.0", "de_grade_3.0", "de_grade_4.0", "de_grade_5.0", "de_grade_6.0",
+      "mh_friends_1.0", "mh_friends_2.0", "mh_friends_3.0", "mh_friends_4.0",
+      "mh_lonely_1.0", "mh_lonely_2.0", "mh_lonely_3.0", "mh_lonely_4.0", "mh_lonely_5.0",
+      "mh_worry_1.0", "mh_worry_2.0", "mh_worry_3.0", "mh_worry_4.0", "mh_worry_5.0",
+      "in_b_bullsch_1.0", "in_b_bullsch_2.0",
+      "in_b_cyberbull_1.0", "in_b_cyberbull_2.0",
+      "ot_b_botnarpa_1.0", "ot_b_botnarpa_2.0",
+      "ot_b_mobilehours_1.0", "ot_b_mobilehours_2.0",
+      "pa_b_sedentary_1.0", "pa_b_sedentary_2.0",
+      "pa_b_sleep_1.0", "pa_b_sleep_2.0",
+      "pf_b_misssch_1.0", "pf_b_misssch_2.0",
+      "pf_b_talk_1.0", "pf_b_talk_2.0",
+      "pf_b_parunderstood_1.0", "pf_b_parunderstood_2.0"
+    ]
+  }
+}

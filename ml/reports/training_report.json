@@ -1,0 +1,83 @@
+{
+    "metadata": {
+        "training_date": "2026-08-09T07:57:36.783816",
+        "dataset": "WHO GSHS India 2022 (Jaipur)",
+        "modeling_rows": 4212,
+        "random_seed": 42,
+        "features": [
+            "de_age",
+            "de_sex",
+            "de_grade",
+            "mh_friends",
+            "mh_lonely",
+            "mh_worry",
+            "in_b_bullsch",
+            "in_b_cyberbull",
+            "ot_b_botnarpa",
+            "ot_b_mobilehours",
+            "pa_b_sedentary",
+            "pa_b_sleep",
+            "pf_b_misssch",
+            "pf_b_talk",
+            "pf_b_parunderstood"
+        ],
+        "target": "mh_b_depressed",
+        "survey_weight_strategy": "Passed to sample_weight in clf.fit()",
+        "threshold_strategy": "OOF Recall >= 0.75 maximizing F1"
+    },
+    "selected_model": {
+        "model": "RandomForest",
+        "cv_recall_mean": 0.4674404936820453,
+        "cv_recall_std": 0.056572703011558,
+        "cv_f1_mean": 0.42686922480816686,
+        "cv_pr_auc_mean": 0.4128960342622605,
+        "cv_roc_auc_mean": 0.7467621773697724,
+        "test_recall": 0.7184466019417476,
+        "test_precision": 0.1796116504854369,
+        "test_f1": 0.287378640776699,
+        "test_pr_auc": 0.4051265346696181,
+        "test_roc_auc": 0.731763316714773,
+        "test_accuracy": 0.564650059311981,
+        "test_specificity": 0.5432432432432432,
+        "final_threshold": 0.28654942904141567
+    },
+    "results_summary": [
+        {
+            "model": "RandomForest",
+            "cv_recall_mean": 0.4674404936820453,
+            "cv_recall_std": 0.056572703011558,
+            "cv_f1_mean": 0.42686922480816686,
+            "cv_pr_auc_mean": 0.4128960342622605,
+            "cv_roc_auc_mean": 0.7467621773697724,
+            "test_recall": 0.7184466019417476,
+            "test_precision": 0.1796116504854369,
+            "test_f1": 0.287378640776699,
+            "test_pr_auc": 0.4051265346696181,
+            "test_roc_auc": 0.731763316714773,
+            "test_accuracy": 0.564650059311981,
+            "test_specificity": 0.5432432432432432,
+            "final_threshold": 0.28654942904141567
+        },
+        {
+            "model": "LogisticRegression",
+            "cv_recall_mean": 0.6054069938289743,
+            "cv_recall_std": 0.03786802541466975,
+            "cv_f1_mean": 0.3791913605602411,
+            "cv_pr_auc_mean": 0.40145898493892684,
+            "cv_roc_auc_mean": 0.7490647270140227,
+            "test_recall": 0.7184466019417476,
+            "test_precision": 0.19946091644204852,
+            "test_f1": 0.31223628691983124,
+            "test_pr_auc": 0.40268456771857886,
+            "test_roc_auc": 0.7183941222776173,
+            "test_accuracy": 0.6132858837485172,
+            "test_specificity": 0.5986486486486486,
+            "final_threshold": 0.36555428974129317
+        }
+    ],
+    "limitations": [
+        "Dataset represents Jaipur sample only, not nationally representative.",
+        "Cross-sectional design limits longitudinal inference.",
+        "Threshold tuning on OOF training may not generalize perfectly to all populations."
+    ]
+}

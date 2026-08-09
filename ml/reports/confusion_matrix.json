@@ -1,0 +1,14 @@
+{
+    "LogisticRegression": {
+        "tp": 74,
+        "tn": 443,
+        "fp": 297,
+        "fn": 29
+    },
+    "RandomForest": {
+        "tp": 74,
+        "tn": 402,
+        "fp": 338,
+        "fn": 29
+    }
+}
