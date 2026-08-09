@@ -49,7 +49,7 @@ function Dashboard() {
 
   const { data: profile } = useDoc(userRef);
 
-  // Data Queries
+  // Data Queries - Strictly Scoped to UID
   const assessmentQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
@@ -134,7 +134,7 @@ function Dashboard() {
       };
       const colRef = collection(firestore, 'users', user.uid, 'moodLogs');
       addDocumentNonBlocking(colRef, logData);
-      toast({ title: "Daily Check-in Recorded", description: "Your daily patterns have been updated." });
+      toast({ title: "Daily Check-in Recorded", description: "Your patterns have been updated." });
     } catch (e) {
       toast({ variant: "destructive", title: "Error", description: "Could not save your log." });
     } finally {
@@ -171,7 +171,7 @@ function Dashboard() {
           </header>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Primary ML Result */}
+            {/* Primary ML Result - Using Non-Clinical Language */}
             <Card className="lg:col-span-2 shadow-2xl border-none bg-white rounded-[3rem] overflow-hidden relative group">
               <CardHeader className="bg-slate-900 text-white p-10">
                 <div className="flex items-center justify-between">
@@ -180,7 +180,7 @@ function Dashboard() {
                       <Brain className="w-8 h-8 text-sky-400" />
                     </div>
                     <div>
-                      <CardTitle className="text-2xl font-black italic tracking-tight">Latest Risk Indication</CardTitle>
+                      <CardTitle className="text-2xl font-black italic tracking-tight">Wellness Pattern Indication</CardTitle>
                       <p className="text-[10px] uppercase font-black tracking-widest text-slate-400 opacity-80 mt-1">Verified: GSHS-JAIPUR-2022-v1</p>
                     </div>
                   </div>
@@ -189,9 +189,9 @@ function Dashboard() {
               <CardContent className="p-12 flex flex-col md:flex-row items-center justify-between gap-12">
                 {!latestAssessment ? (
                   <div className="flex-1 text-center py-10 space-y-6">
-                    <p className="text-slate-400 font-medium text-lg">No assessment history found in your records.</p>
+                    <p className="text-slate-400 font-medium text-lg">No screening history found in your records.</p>
                     <Button asChild className="bg-sky-500 hover:bg-sky-600 rounded-2xl h-14 px-10 font-black uppercase tracking-widest shadow-xl shadow-sky-100 transition-all">
-                      <Link href="/assessment">Begin First Check-in</Link>
+                      <Link href="/assessment">Begin Wellness Check-in</Link>
                     </Button>
                   </div>
                 ) : (
@@ -200,20 +200,20 @@ function Dashboard() {
                       <div className={`inline-block px-8 py-3 rounded-full text-white font-black uppercase tracking-[0.2em] shadow-lg ${
                         latestAssessment.prediction.riskLevel === 'High' ? 'bg-rose-500 shadow-rose-100' : 'bg-emerald-500 shadow-emerald-100'
                       }`}>
-                        {latestAssessment.prediction.riskLevel} Pattern
+                        {latestAssessment.prediction.riskLevel} Pattern Identified
                       </div>
                       <div className="space-y-1">
-                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Model-Estimated Risk Score</p>
+                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Model-Estimated Score</p>
                         <p className="text-6xl font-black text-slate-800 italic">{(latestAssessment.prediction.riskScore * 100).toFixed(1)}%</p>
                       </div>
                       <p className="text-sm text-slate-500 leading-relaxed italic max-w-sm">
-                        "{latestAssessment.prediction.explanation?.summary || 'Consistent patterns identified in screening.'}"
+                        "{latestAssessment.prediction.explanation?.summary || 'Consistent patterns identified in screening responses.'}"
                       </p>
                     </div>
                     <div className="w-full md:w-72 space-y-6">
                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">
                          <ShieldCheck className="w-4 h-4 text-sky-500" />
-                         Impact Factors Identified
+                         Key Model Contributors
                        </p>
                        <div className="space-y-3">
                          {latestAssessment.prediction.explanation?.contributingFactors.map((f: any, i: number) => (
@@ -223,28 +223,28 @@ function Dashboard() {
                          ))}
                        </div>
                        <Button asChild variant="outline" className="w-full h-12 rounded-xl border-slate-200 font-bold">
-                         <Link href="/insights">View Detailed History</Link>
+                         <Link href="/insights">View Pattern Trends</Link>
                        </Button>
                     </div>
                   </>
                 )}
               </CardContent>
               <div className="px-12 pb-10 flex flex-col md:flex-row justify-between items-center gap-4 pt-6 border-t border-slate-50">
-                <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">Medical Disclaimer: This result is a screening-pattern indication, not a diagnosis.</p>
+                <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">Note: This is a statistical estimate based on survey patterns, not a medical diagnosis.</p>
                 <Link href="/assessment" className="text-sky-600 font-black uppercase tracking-widest text-[10px] hover:underline flex items-center gap-2">
                   Retake Check-in <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
             </Card>
 
-            {/* Participation Index */}
+            {/* Participation Index - Labeled as Activity Engagement */}
             <Card className="shadow-2xl border-none bg-gradient-to-br from-sky-500 to-indigo-600 text-white rounded-[3rem] overflow-hidden flex flex-col items-center justify-center p-10 text-center space-y-6">
               <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-2">
                 <Activity className="w-6 h-6" />
               </div>
               <div className="space-y-1">
                 <CardTitle className="text-xl font-bold">Participation Index</CardTitle>
-                <p className="text-sky-100 text-xs font-medium">Engagement with wellness activities.</p>
+                <p className="text-sky-100 text-xs font-medium">Weekly engagement with wellness routines.</p>
               </div>
               <div className="relative w-36 h-36 flex items-center justify-center">
                  <svg className="w-full h-full transform -rotate-90">
@@ -253,7 +253,7 @@ function Dashboard() {
                  </svg>
                  <span className="absolute text-4xl font-black italic">{participationData.total}%</span>
               </div>
-              <Badge className="bg-white/20 text-white border-none py-1.5 px-4 rounded-full text-[10px] font-black uppercase tracking-widest">{participationData.status} Tier</Badge>
+              <Badge className="bg-white/20 text-white border-none py-1.5 px-4 rounded-full text-[10px] font-black uppercase tracking-widest">{participationData.status} Engagement</Badge>
             </Card>
           </div>
 
@@ -273,7 +273,7 @@ function Dashboard() {
                   <Sparkles className="w-6 h-6 text-sky-500" />
                   Quick Daily Pulse
                 </CardTitle>
-                <p className="text-slate-400 text-xs mt-1">Brief check-in for your daily habit trends.</p>
+                <p className="text-slate-400 text-xs mt-1">Check in on how you're feeling right now.</p>
               </div>
               {todayStatus.mood ? (
                 <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 py-1.5 px-4 rounded-full text-[10px] font-black uppercase tracking-widest flex gap-2">
@@ -289,8 +289,8 @@ function Dashboard() {
                   <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <p className="text-slate-600 font-bold">You've already recorded your mood and stress for today!</p>
-                  <p className="text-sm text-slate-400 italic">Check back tomorrow for your next daily pulse.</p>
+                  <p className="text-slate-600 font-bold">You've recorded your pulse for today!</p>
+                  <p className="text-sm text-slate-400 italic">Consistency is key to understanding your personal trends.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

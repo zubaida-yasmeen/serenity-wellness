@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Refined Wellness Screening Page.
  * Uses question-by-question UX, neutral wording, and deterministic ML priority.
@@ -83,16 +84,16 @@ function AssessmentPage() {
           }))
         });
       } catch (aiError) {
-        console.warn('Gemini explanation failed, generating deterministic fallback.');
+        console.warn('AI explanation fallback triggered.');
         aiExplanation = {
-          summary: "Your screening patterns reflect your recent responses regarding school stressors and daily habits.",
+          summary: "Your screening patterns reflect your responses regarding school environment and daily habits.",
           contributingFactors: mlResult.topContributingFeatures.slice(0, 3).map(f => ({
             factor: f.label,
-            explanation: `This factor influenced the model-estimated score by ${Math.abs(f.contribution).toFixed(2)} units.`,
+            explanation: `This input contributed ${Math.abs(f.contribution).toFixed(2)} units to the pattern calculation.`,
             direction: f.direction
           })),
-          practicalSuggestions: ["Maintain regular physical activity.", "Connect with trusted peers or mentors.", "Monitor your sleep consistency."],
-          disclaimer: "This result is a wellness risk indication based on student screening patterns and is NOT a medical diagnosis."
+          practicalSuggestions: ["Maintain consistency in your favorite physical activities.", "Reach out to peers you feel safe talking with.", "Notice how your sleep affects your daily mood."],
+          disclaimer: "This result is a wellness pattern indication based on student screening data and is NOT a medical diagnosis."
         };
       }
       setExplanation(aiExplanation);
@@ -110,7 +111,7 @@ function AssessmentPage() {
 
       toast({ title: "Check-in Complete", description: "Your wellness patterns have been analyzed." });
     } catch (error) {
-      toast({ variant: "destructive", title: "Process Failed", description: "We couldn't analyze your patterns right now." });
+      toast({ variant: "destructive", title: "Process Failed", description: "Could not complete the analysis." });
     } finally {
       setIsProcessing(false);
     }
@@ -127,13 +128,13 @@ function AssessmentPage() {
                 <Brain className="w-12 h-12" />
               </div>
               <div>
-                <h2 className="text-4xl font-black text-slate-900 tracking-tight italic">Wellness Check-in Result</h2>
+                <h2 className="text-4xl font-black text-slate-900 tracking-tight italic">Check-in Result</h2>
                 <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mt-2">Patterns identified via GSHS model v1.0</p>
               </div>
               <div className={`inline-block px-12 py-4 rounded-full text-white font-black uppercase tracking-[0.25em] shadow-2xl ${
                 prediction.riskLevel === 'High' ? 'bg-rose-500 shadow-rose-100' : 'bg-emerald-500 shadow-emerald-100'
               }`}>
-                {prediction.riskLevel} Risk Indication
+                {prediction.riskLevel} Pattern Indication
               </div>
             </div>
 
@@ -155,6 +156,7 @@ function AssessmentPage() {
                       <p className="text-[11px] text-slate-500 leading-relaxed italic group-hover:text-slate-700">{f.explanation}</p>
                     </div>
                   ))}
+                  <p className="text-[9px] text-slate-400 italic px-2">"Contribution" describes how an input affected the calculation, not necessarily a direct cause.</p>
                 </div>
               </div>
 
@@ -189,11 +191,11 @@ function AssessmentPage() {
                       {explanation.disclaimer}
                     </p>
                     <p className="text-[11px] text-slate-400 leading-relaxed max-w-2xl font-medium">
-                      If you are feeling overwhelmed, sad, or hopeless, please consider speaking to a parent, teacher, or trusted adult. You can also reach out to professional counselor support or emergency services if you are in immediate distress.
+                      If you are feeling overwhelmed, please consider speaking to a parent, teacher, or trusted adult. You can also reach out to counselor support services for someone to talk to.
                     </p>
                     <div className="flex flex-wrap gap-3 pt-2 justify-center md:justify-start">
                        <Button asChild variant="outline" className="rounded-xl border-white/10 hover:bg-white/10 text-white font-bold h-10">
-                         <Link href="/emergency">Find Support Services</Link>
+                         <Link href="/emergency">Find Support Pathways</Link>
                        </Button>
                     </div>
                  </div>
@@ -201,7 +203,7 @@ function AssessmentPage() {
             </Card>
 
             <Button onClick={() => window.location.href='/dashboard'} className="w-full h-16 bg-slate-900 hover:bg-slate-800 text-white rounded-[1.5rem] font-black uppercase tracking-[0.2em] shadow-2xl transition-all">
-              Dashboard Overview
+              Return to Dashboard
             </Button>
           </Card>
         </main>
@@ -220,7 +222,7 @@ function AssessmentPage() {
               Verified Screening Engine
             </div>
             <h1 className="text-4xl font-black text-slate-900 tracking-tight italic">Wellness Check-in</h1>
-            <p className="text-slate-500 font-medium">Monitoring wellness patterns informed by Global School Health metrics.</p>
+            <p className="text-slate-500 font-medium">Monitoring wellness patterns informed by standard school health metrics.</p>
           </header>
 
           <Card className="shadow-2xl border-none bg-white rounded-[3rem] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -271,7 +273,7 @@ function AssessmentPage() {
           </Card>
           
           <p className="text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest italic">
-            "Your responses are private and analyzed locally using a deterministic model."
+            "Your responses are private and analyzed locally using a frozen deterministic model."
           </p>
         </div>
       </main>

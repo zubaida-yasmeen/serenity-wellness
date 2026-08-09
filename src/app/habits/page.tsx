@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -12,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Droplets, Wind, Book, Monitor, Dumbbell, Sparkles, Trophy, Loader2, ArrowRight, Lightbulb } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { format, isSameDay } from 'date-fns';
+import { format } from 'date-fns';
 
 const habitTypes = [
   { id: 'waterIntake', label: 'Water Intake', icon: Droplets, type: 'number', unit: 'Glasses' },
@@ -85,8 +86,8 @@ function HabitTracker() {
         <div className="max-w-4xl mx-auto space-y-8">
           <header className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 tracking-tight italic">Habit Tracker</h1>
-              <p className="text-slate-500">Consistent actions build mental clarity.</p>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight italic">Daily Habits</h1>
+              <p className="text-slate-500">Track small routines and notice what feels useful for you.</p>
             </div>
             <div className="flex gap-2">
                <div className="bg-amber-50 text-amber-600 px-4 py-2 rounded-2xl border border-amber-100 flex items-center gap-2 shadow-sm font-bold">
@@ -101,7 +102,7 @@ function HabitTracker() {
               <CardHeader className="pt-8 px-8">
                 <CardTitle className="text-lg font-bold flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-sky-500" />
-                  Today's Habits
+                  Today's Logging
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-8 pb-8 space-y-6">
@@ -152,15 +153,15 @@ function HabitTracker() {
                   <Lightbulb className="w-32 h-32" />
                 </div>
                 <CardHeader>
-                  <CardTitle className="text-lg font-bold">Wellness Insight</CardTitle>
+                  <CardTitle className="text-lg font-bold">Observation</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 relative z-10">
                   <p className="text-indigo-100 leading-relaxed italic">
-                    Small, daily habits like hydration and regular physical activity are strongly associated with improved focus and energy levels.
+                    Monitoring habits like hydration and movement can help you identify what supports your focus and energy.
                   </p>
                   <Button asChild variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20 w-full rounded-xl">
                     <Link href="/insights">
-                      View Pattern Analytics
+                      View Pattern Trends
                       <ArrowRight className="ml-2 w-4 h-4" />
                     </Link>
                   </Button>
