@@ -1,11 +1,10 @@
-
 'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Dumbbell, LogOut, User as UserIcon, Shield } from 'lucide-react';
+import { Flower2, LogOut, User as UserIcon, Shield } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,14 +30,14 @@ export default function Header() {
   return (
     <header className="flex items-center justify-between gap-4 p-4 border-b bg-card">
       <Link href="/" className="flex items-center gap-2">
-        <Dumbbell className="w-8 h-8 text-primary" />
-        <h1 className="text-xl font-bold tracking-tight">IRONCLAD FITNESS</h1>
+        <Flower2 className="w-8 h-8 text-sky-600" />
+        <h1 className="text-xl font-bold tracking-tight text-sky-600 italic">SERENITY</h1>
       </Link>
 
       <div className="flex items-center gap-4">
         {user && (
            <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-muted rounded-full text-xs font-mono uppercase text-muted-foreground">
-            <Shield className="w-3 h-3" />
+            <Shield className="w-3 h-3 text-sky-500" />
             Security Active
           </div>
         )}
@@ -49,15 +48,15 @@ export default function Header() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                <Avatar className="h-10 w-10 border-2 border-primary/20">
-                  <AvatarFallback className="bg-primary/10 text-primary">{user.email?.substring(0, 2).toUpperCase()}</AvatarFallback>
+                <Avatar className="h-10 w-10 border-2 border-sky-500/20">
+                  <AvatarFallback className="bg-sky-500/10 text-sky-600">{user.email?.substring(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end">
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">Operator</p>
+                  <p className="text-sm font-medium leading-none">Student</p>
                   <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                 </div>
               </DropdownMenuLabel>
@@ -65,18 +64,18 @@ export default function Header() {
               <DropdownMenuItem asChild>
                  <Link href="/profile">
                     <UserIcon className="mr-2 h-4 w-4" />
-                    <span>Secure Profile</span>
+                    <span>Identity Settings</span>
                  </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut}>
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Terminate Session</span>
+                <span>End Session</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Button asChild>
+          <Button asChild className="bg-sky-600 hover:bg-sky-700">
             <Link href="/login">Access Portal</Link>
           </Button>
         )}
