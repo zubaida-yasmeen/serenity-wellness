@@ -16,10 +16,11 @@ type Message = {
   content: string;
 };
 
-// Refined list to focus on unambiguous intent. 
-// Slang like "dead" or "dying" is now handled by the AI's conversational clarification.
+// Intercept clear, unambiguous intent to harm self or others.
+// Ambiguous phrases like "im dead" are handled conversationally by the AI.
 const CRISIS_KEYWORDS = [
-  'suicide', 'kill myself', 'end my life', 'overdose', 'plan to hurt myself'
+  'suicide', 'kill myself', 'end my life', 'overdose', 'plan to hurt myself',
+  'kill him', 'kill her', 'kill them', 'hurt my teacher', 'plan to hurt her', 'kill my mom', 'kill my dad'
 ];
 
 function WellnessChat() {
@@ -40,7 +41,7 @@ function WellnessChat() {
     if (!messageToSend.trim() || isTyping || isSafetyTriggered) return;
 
     const lowerInput = messageToSend.toLowerCase();
-    // Safety check for unambiguous crisis intent
+    // Safety check for unambiguous lethal intent
     const isUnambiguousCrisis = CRISIS_KEYWORDS.some(keyword => lowerInput.includes(keyword));
 
     const userMessage: Message = { role: 'user', content: messageToSend };
@@ -150,7 +151,7 @@ function WellnessChat() {
                   <div className="text-center space-y-3">
                     <p className="font-black text-slate-900 text-lg italic">I'm really glad you told me.</p>
                     <p className="text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-                      You don't have to handle this alone. If you're feeling unsafe right now, the best thing to do is talk to someone who can be with you in person or reach out to a professional who can support you.
+                      You don't have to handle this alone. If you're feeling unsafe or worried you might act on a difficult feeling, please reach out to someone who can be with you in person or use the support hub.
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 w-full justify-center">
