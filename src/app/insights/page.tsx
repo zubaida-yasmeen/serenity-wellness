@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import { generateWellnessInsights, type WellnessInsightsOutput } from '@/ai/flows/wellness-insights';
 import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
 function InsightsPage() {
   const { user } = useUser();
