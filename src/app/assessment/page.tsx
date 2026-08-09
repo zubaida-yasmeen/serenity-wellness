@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Brain, ArrowRight, Loader2, AlertCircle, ShieldCheck, Sparkles, ChevronLeft, Info } from 'lucide-react';
+import { Brain, ArrowRight, Loader2, AlertCircle, ShieldCheck, Sparkles, ChevronLeft, Info, HelpCircle } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { engineerFeatures } from '@/lib/ml/feature-engineer';
 import { predictWellnessRisk, MODEL_VERSION } from '@/lib/ml/inference-engine';
@@ -24,18 +25,90 @@ import { explainWellnessRisk, type ExplainWellnessRiskOutput } from '@/ai/flows/
 import Link from 'next/link';
 
 const questions = [
-  { id: 'mh_friends', text: 'How many close friends do you have?', options: ['0', '1', '2', '3 or more'] },
-  { id: 'mh_lonely', text: 'During the past 12 months, how often have you felt lonely?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
-  { id: 'mh_worry', text: 'During the past 12 months, how often have you been so worried about something that you could not sleep at night?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
-  { id: 'in_b_bullsch', text: 'During the past 30 days, on how many days were you bullied on school property?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'] },
-  { id: 'in_b_cyberbull', text: 'During the past 30 days, on how many days were you bullied through text messages or the internet?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'] },
-  { id: 'ot_b_botnarpa', text: 'During the past 7 days, on how many days were you physically active for at least 60 minutes?', options: ['0 days', '1 day', '2 days', '3 days', '4 days', '5 days', '6 days', '7 days'] },
-  { id: 'ot_b_mobilehours', text: 'On a typical day, how many hours do you spend on a mobile phone?', options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 or more hours'] },
-  { id: 'pa_b_sedentary', text: 'How much time do you spend sitting/sedentary during a typical day?', options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 to 8 hours', 'More than 8 hours'] },
-  { id: 'pa_b_sleep', text: 'During the past 7 days, on how many nights did you get 8 or more hours of sleep?', options: ['0 nights', '1 night', '2 nights', '3 nights', '4 nights', '5 nights', '6 nights', '7 nights'] },
-  { id: 'pf_b_misssch', text: 'During the past 30 days, on how many days did you miss classes without permission?', options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 or more days'] },
-  { id: 'pf_b_talk', text: 'How often did your parents know what you were doing with your free time?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] },
-  { id: 'pf_b_parunderstood', text: 'How often did your parents understand your problems and worries?', options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'] }
+  { 
+    id: 'mh_friends', 
+    category: 'Social Connection',
+    text: 'How many close friends do you have?', 
+    options: ['0', '1', '2', '3 or more'],
+    context: 'This helps Serenity understand how your social circle relates to your overall wellness patterns.'
+  },
+  { 
+    id: 'mh_lonely', 
+    category: 'Emotional Experience',
+    text: 'During the past 12 months, how often have you felt lonely?', 
+    options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'],
+    context: 'Understanding how often you feel this way is one part of identifying emotional patterns.'
+  },
+  { 
+    id: 'mh_worry', 
+    category: 'Emotional Experience',
+    text: 'During the past 12 months, how often have you been so worried about something that you could not sleep at night?', 
+    options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'],
+    context: 'Sleep and worry are often connected in the wellness data Serenity analyzes.'
+  },
+  { 
+    id: 'in_b_bullsch', 
+    category: 'Peer Experience',
+    text: 'During the past 30 days, on how many days were you bullied on school property?', 
+    options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'],
+    context: 'Your safety at school is an important factor in the overall wellness screening.'
+  },
+  { 
+    id: 'in_b_cyberbull', 
+    category: 'Peer Experience',
+    text: 'During the past 30 days, on how many days were you bullied through text messages or the internet?', 
+    options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 to 19 days', '20 to 29 days', 'All 30 days'],
+    context: 'Online experiences are included because they affect your daily wellness patterns.'
+  },
+  { 
+    id: 'ot_b_botnarpa', 
+    category: 'Lifestyle / Routine',
+    text: 'During the past 7 days, on how many days were you physically active for at least 60 minutes?', 
+    options: ['0 days', '1 day', '2 days', '3 days', '4 days', '5 days', '6 days', '7 days'],
+    context: 'This helps Serenity understand activity patterns represented in the wellness assessment.'
+  },
+  { 
+    id: 'ot_b_mobilehours', 
+    category: 'Lifestyle / Routine',
+    text: 'On a typical day, how many hours do you spend on a mobile phone?', 
+    options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 or more hours'],
+    context: 'Understanding your daily habits with technology helps calibrate the wellness model.'
+  },
+  { 
+    id: 'pa_b_sedentary', 
+    category: 'Lifestyle / Routine',
+    text: 'How much time do you spend sitting/sedentary during a typical day?', 
+    options: ['Less than 1 hour', '1 hour', '2 hours', '3 hours', '4 hours', '5 to 8 hours', 'More than 8 hours'],
+    context: 'Like physical activity, time spent sitting is a common metric in student health surveys.'
+  },
+  { 
+    id: 'pa_b_sleep', 
+    category: 'Sleep',
+    text: 'During the past 7 days, on how many nights did you get 8 or more hours of sleep?', 
+    options: ['0 nights', '1 night', '2 nights', '3 nights', '4 nights', '5 nights', '6 nights', '7 nights'],
+    context: 'Consistent sleep is a key indicator of daily wellness patterns.'
+  },
+  { 
+    id: 'pf_b_misssch', 
+    category: 'School Experience',
+    text: 'During the past 30 days, on how many days did you miss classes without permission?', 
+    options: ['0 days', '1 or 2 days', '3 to 5 days', '6 to 9 days', '10 or more days'],
+    context: 'School attendance patterns are used as part of the overall behavioral analysis.'
+  },
+  { 
+    id: 'pf_b_talk', 
+    category: 'Social Connection',
+    text: 'How often did your parents know what you were doing with your free time?', 
+    options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'],
+    context: 'Communication with family is one of the social factors in the wellness model.'
+  },
+  { 
+    id: 'pf_b_parunderstood', 
+    category: 'Social Connection',
+    text: 'How often did your parents understand your problems and worries?', 
+    options: ['Never', 'Rarely', 'Sometimes', 'Most of the time', 'Always'],
+    context: 'Feeling understood by those around you is a significant part of wellness patterns.'
+  }
 ];
 
 function AssessmentPage() {
@@ -65,12 +138,10 @@ function AssessmentPage() {
     setIsProcessing(true);
     
     try {
-      // 1. DETERMINISTIC PHASE: Mathematical local inference (ML PREDICTION HAPPENS BEFORE AI)
       const rawFeatures = engineerFeatures(profile, responses);
       const mlResult = predictWellnessRisk(rawFeatures);
       setPrediction(mlResult);
 
-      // 2. EXPLANATION PHASE: AI Reasoning (Secondary layer)
       let aiExplanation: ExplainWellnessRiskOutput | null = null;
       try {
         aiExplanation = await explainWellnessRisk({
@@ -98,7 +169,6 @@ function AssessmentPage() {
       }
       setExplanation(aiExplanation);
 
-      // 3. PERSISTENCE PHASE
       const colRef = collection(firestore, 'users', user.uid, 'assessments');
       addDocumentNonBlocking(colRef, {
         responses,
@@ -231,13 +301,34 @@ function AssessmentPage() {
             </div>
             <CardHeader className="pt-12 px-12 pb-8">
               <div className="flex items-center justify-between">
-                <CardDescription className="text-sky-600 font-black uppercase tracking-[0.2em] text-[10px]">
-                  Question {currentStep + 1} of {questions.length}
-                </CardDescription>
-                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-300 uppercase tracking-widest">
-                  <Info className="w-3 h-3" />
-                  GSHS Metric
+                <div className="space-y-1">
+                  <CardDescription className="text-sky-600 font-black uppercase tracking-[0.2em] text-[10px]">
+                    Question {currentStep + 1} of {questions.length}
+                  </CardDescription>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">
+                    {questions[currentStep].category}
+                  </p>
                 </div>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-2 text-[10px] font-bold text-slate-300 hover:text-sky-500 transition-colors uppercase tracking-widest">
+                      <HelpCircle className="w-3 h-3" />
+                      About this question
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80 rounded-2xl shadow-2xl border-none p-6">
+                    <div className="space-y-3">
+                      <p className="text-xs font-bold text-slate-800 uppercase tracking-widest">How Serenity uses this</p>
+                      <p className="text-[11px] text-slate-500 leading-relaxed italic">
+                        This question comes from the survey data used to develop Serenity's wellness-pattern model. Your answer is used as one part of the overall pattern analysis.
+                      </p>
+                      <div className="pt-2 border-t border-slate-50">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Context</p>
+                        <p className="text-[11px] text-slate-600 italic mt-1">{questions[currentStep].context}</p>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
               <CardTitle className="text-2xl font-black text-slate-800 mt-4 leading-tight italic">
                 {questions[currentStep].text}
@@ -264,6 +355,9 @@ function AssessmentPage() {
                   <ChevronLeft className="w-4 h-4 group-hover:translate-x-[-2px] transition-transform" />
                   Previous
                 </Button>
+                <div className="hidden md:block text-[9px] font-black uppercase text-slate-300 tracking-[0.2em] text-center">
+                  Answer honestly — there are no right or wrong answers.
+                </div>
                 <Button disabled={!responses[questions[currentStep].id] || isProcessing} onClick={handleNext} className="bg-slate-900 hover:bg-slate-800 text-white rounded-2xl h-14 px-12 font-black uppercase tracking-widest shadow-xl transition-all">
                   {isProcessing ? <Loader2 className="animate-spin w-5 h-5 mr-2" /> : (currentStep === questions.length - 1 ? "Complete Check-in" : "Continue")}
                   {!isProcessing && <ArrowRight className="ml-2 w-5 h-5" />}
@@ -272,9 +366,14 @@ function AssessmentPage() {
             </CardContent>
           </Card>
           
-          <p className="text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest italic">
-            "Your responses are private and analyzed locally using a frozen deterministic model."
-          </p>
+          <div className="space-y-2 text-center">
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest italic">
+              "Your responses are saved securely to your Serenity account and are only associated with your account."
+            </p>
+            <p className="text-[9px] text-slate-300 font-bold uppercase tracking-widest">
+              GSHS JAIPUR 2022 • V2 MODEL ANALYSIS
+            </p>
+          </div>
         </div>
       </main>
     </div>
