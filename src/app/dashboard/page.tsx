@@ -32,6 +32,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { MODEL_VERSION } from '@/lib/ml/inference-engine';
 
 function Dashboard() {
   const { user } = useUser();
@@ -181,7 +182,7 @@ function Dashboard() {
                     </div>
                     <div>
                       <CardTitle className="text-2xl font-black italic tracking-tight">Wellness Pattern Indication</CardTitle>
-                      <p className="text-[10px] uppercase font-black tracking-widest text-slate-400 opacity-80 mt-1">Verified: GSHS-JAIPUR-2022-v1</p>
+                      <p className="text-[10px] uppercase font-black tracking-widest text-slate-400 opacity-80 mt-1">Verified: {MODEL_VERSION}</p>
                     </div>
                   </div>
                 </div>

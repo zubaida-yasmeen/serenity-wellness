@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Refined Wellness Screening Page.
  * Uses question-by-question UX, neutral wording, and deterministic ML priority.
@@ -18,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Brain, ArrowRight, Loader2, AlertCircle, ShieldCheck, Sparkles, ChevronLeft, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { engineerFeatures } from '@/lib/ml/feature-engineer';
-import { predictWellnessRisk } from '@/lib/ml/inference-engine';
+import { predictWellnessRisk, MODEL_VERSION } from '@/lib/ml/inference-engine';
 import { explainWellnessRisk, type ExplainWellnessRiskOutput } from '@/ai/flows/wellness-risk-prediction';
 import Link from 'next/link';
 
@@ -128,7 +129,7 @@ function AssessmentPage() {
               </div>
               <div>
                 <h2 className="text-4xl font-black text-slate-900 tracking-tight italic">Check-in Result</h2>
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mt-2">Patterns identified via GSHS model v1.0</p>
+                <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mt-2">Patterns identified via {MODEL_VERSION}</p>
               </div>
               <div className={`inline-block px-12 py-4 rounded-full text-white font-black uppercase tracking-[0.25em] shadow-2xl ${
                 prediction.riskLevel === 'High' ? 'bg-rose-500 shadow-rose-100' : 'bg-emerald-500 shadow-emerald-100'

@@ -1,3 +1,4 @@
+
 import pandas as pd
 import numpy as np
 from sklearn.compose import ColumnTransformer
@@ -40,10 +41,9 @@ def clean_gshs_data(df):
     """
     Standardizes the raw GSHS CSV data.
     Target: mh_b_depressed (1=Yes, 2=No) mapped to (1=Yes, 0=No).
-    Includes safety check for suicidality leakage.
+    Includes explicit binning logic to match the frontend feature-engineer.ts mappings.
     """
     # Exclude suicide variables from features to prevent leakage into wellness model
-    # as Serenity handles suicide separately via the safety gate.
     leaking_cols = ['mh_b_considersui', 'mh_b_plansui', 'mh_b_attemptsui']
     df = df.drop(columns=[c for c in leaking_cols if c in df.columns])
 
@@ -52,5 +52,20 @@ def clean_gshs_data(df):
     
     # Map target: 1 (Yes) -> 1, 2 (No) -> 0
     df['target'] = df['mh_b_depressed'].map({1: 1, 2: 0})
+
+    # Explicit Binning logic to match frontend 'feature-engineer.ts' mappings
+    # Many GSHS variables are already numeric codes, but some need specific grouping.
     
+    # Example: pa_b_sleep binning (0-4 nights -> 1.0, 5-7 nights -> 2.0)
+    if 'pa_b_sleep' in df.columns:
+        df['pa_b_sleep'] = df['pa_b_sleep'].apply(lambda x: 2.0 if x >= 5 else 1.0)
+
+    # Example: ot_b_botnarpa binning (0-4 days -> 1.0, 5-7 days -> 2.0)
+    if 'ot_b_botnarpa' in df.columns:
+        df['ot_b_botnarpa'] = df['ot_b_botnarpa'].apply(lambda x: 2.0 if x >= 5 else 1.0)
+
+    # Bullying binning (0 days -> 2.0, any other days -> 1.0)
+    if 'in_b_bullsch' in df.columns:
+        df['in_b_bullsch'] = df['in_b_bullsch'].apply(lambda x: 2.0 if x == 1 else 1.0) # Adjust based on raw codebook if 1=0 days
+
     return df
