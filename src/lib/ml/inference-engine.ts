@@ -3,10 +3,9 @@ import modelSpecRaw from './model-specification.json';
 
 const modelSpec = modelSpecRaw as unknown as ModelSpecification;
 
-// Stable Model Version for Audit Integrity
-export const MODEL_VERSION = "GSHS-JAIPUR-2022-LR-L2-v1";
+// The system now supports versioned inference based on the exported specification
+export const MODEL_VERSION = modelSpec.metadata.version || "GSHS-JAIPUR-2022-LR-L2-v2";
 
-// Comprehensive map for student-friendly labels for the 50 one-hot features
 const FEATURE_LABELS: Record<string, string> = {
   "de_age_1.0": "Age group (under 12)",
   "de_age_2.0": "Age group (12)",
@@ -23,12 +22,11 @@ const FEATURE_LABELS: Record<string, string> = {
   "de_grade_3.0": "Grade Level (10th)",
   "de_grade_4.0": "Grade Level (11th)",
   "de_grade_5.0": "Grade Level (12th)",
-  "de_grade_6.0": "Academic Year Context",
   "mh_friends_1.0": "Social Connection (0 close friends)",
   "mh_friends_2.0": "Social Connection (1 close friend)",
   "mh_friends_3.0": "Social Connection (2 close friends)",
   "mh_friends_4.0": "Social Connection (3+ close friends)",
-  "mh_lonely_1.0": "Rarely feeling lonely",
+  "mh_lonely_1.0": "Never feeling lonely",
   "mh_lonely_2.0": "Infrequent feelings of loneliness",
   "mh_lonely_3.0": "Occasional feelings of loneliness",
   "mh_lonely_4.0": "Frequent feelings of loneliness",
@@ -38,7 +36,7 @@ const FEATURE_LABELS: Record<string, string> = {
   "mh_worry_3.0": "Occasional worry-induced sleep loss",
   "mh_worry_4.0": "Frequent worry-induced sleep loss",
   "mh_worry_5.0": "Very frequent worry-induced sleep loss",
-  "in_b_bullsch_1.0": "Recent experiences with bullying at school",
+  "in_b_bullsch_1.0": "Experiences with bullying at school",
   "in_b_bullsch_2.0": "No recent bullying at school",
   "in_b_cyberbull_1.0": "Experiences with online bullying",
   "in_b_cyberbull_2.0": "No recent online bullying",
@@ -59,13 +57,13 @@ const FEATURE_LABELS: Record<string, string> = {
 };
 
 /**
- * Deterministic TypeScript Inference Engine for Logistic Regression.
- * Replicates scikit-learn Pipeline logic with 1e-16 precision.
+ * Deterministic TypeScript Inference Engine.
+ * Supports any exported L2 Logistic Regression spec with automated imputer handling.
  */
 export function predictWellnessRisk(rawFeatures: Record<string, number>): PredictionResult {
   const { metadata, preprocessing, model_params } = modelSpec;
   
-  // 1. Imputation (Most Frequent) - Deterministic mapping
+  // 1. Imputation (Matches Pipeline strategy)
   const imputedFeatures: Record<string, number> = { ...rawFeatures };
   preprocessing.feature_names.forEach(name => {
     if (isNaN(imputedFeatures[name]) || imputedFeatures[name] === undefined || imputedFeatures[name] === null) {
@@ -73,7 +71,7 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     }
   });
 
-  // 2. One-Hot Encoding - Matches sklearn fitted categories exactly
+  // 2. One-Hot Encoding
   const encodedVector: number[] = new Array(model_params.transformed_feature_names.length).fill(0);
   let currentIndex = 0;
 
@@ -82,7 +80,6 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     const categories = preprocessing.onehot_categories[featureIdx];
     
     categories.forEach(cat => {
-      // Numerical comparison (1.0 vs 1.0)
       if (val === cat) {
         encodedVector[currentIndex] = 1.0;
       }
@@ -90,7 +87,7 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     });
   });
 
-  // 3. Logistic Regression Calculation (z = intercept + sum(coef * x))
+  // 3. Inference: p = 1 / (1 + exp(-(intercept + Σ coef * x)))
   let z = model_params.intercept;
   const contributions: FeatureContribution[] = [];
 
@@ -98,7 +95,6 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     const contrib = coef * encodedVector[i];
     z += contrib;
     
-    // Track per-feature contribution for secondary explanation layer
     if (encodedVector[i] === 1.0) {
       const internalName = model_params.transformed_feature_names[i];
       contributions.push({
@@ -110,10 +106,7 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     }
   });
 
-  // 4. Sigmoid Probability: p = 1 / (1 + exp(-z))
   const riskScore = 1 / (1 + Math.exp(-z));
-  
-  // 5. Final Thresholding (Frozen at 0.36555428974129317)
   const isAtRisk = riskScore >= metadata.final_threshold;
 
   return {
@@ -122,7 +115,6 @@ export function predictWellnessRisk(rawFeatures: Record<string, number>): Predic
     threshold: metadata.final_threshold,
     modelVersion: MODEL_VERSION,
     modelType: metadata.model_type,
-    // Provide top 5 most impactful contributors for Gemini context
     topContributingFeatures: contributions
       .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
       .slice(0, 5)
