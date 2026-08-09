@@ -1,9 +1,10 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import withAuth from '@/components/auth/withAuth';
 import { AppSidebar } from '@/components/layout/app-sidebar';
-import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,6 @@ function JournalPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeJournalOutput | null>(null);
   
-  // Voice Recording State
   const [isRecording, setIsRecording] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
 
@@ -49,11 +49,6 @@ function JournalPage() {
         reco.onerror = (event: any) => {
           console.error('Speech recognition error', event.error);
           setIsRecording(false);
-          toast({
-            variant: "destructive",
-            title: "Voice Recording Error",
-            description: "Could not access microphone or recognition service.",
-          });
         };
 
         reco.onend = () => {
@@ -63,7 +58,7 @@ function JournalPage() {
         setRecognition(reco);
       }
     }
-  }, [toast]);
+  }, []);
 
   const toggleRecording = useCallback(() => {
     if (!recognition) {
@@ -120,10 +115,12 @@ function JournalPage() {
       const result = await analyzeJournal({ content });
       setAnalysis(result);
 
-      // 3. Update Activity
-      updateDocumentNonBlocking(userRef, { 
-        lastActivity: new Date().toISOString()
-      });
+      // 3. Update Activity safely using setDocumentNonBlocking with merge: true
+      // This prevents the "Missing or insufficient permissions" if the profile doesn't exist.
+      setDocumentNonBlocking(userRef, { 
+        lastActivity: new Date().toISOString(),
+        journalStreak: (entries?.length || 0) + 1
+      }, { merge: true });
 
       setContent('');
       if (isRecording) recognition.stop();
@@ -151,8 +148,8 @@ function JournalPage() {
         <div className="max-w-5xl mx-auto space-y-8">
           <header className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Personal Journal</h1>
-              <p className="text-slate-500">Reflect on your day via text or voice.</p>
+              <h1 className="text-3xl font-bold text-slate-900 italic">Personal Journal</h1>
+              <p className="text-slate-500">Safe space for your thoughts and reflections.</p>
             </div>
             <div className="p-3 bg-white rounded-2xl shadow-sm border border-slate-100">
               <BookOpen className="w-8 h-8 text-sky-500" />
@@ -161,7 +158,7 @@ function JournalPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
-              <Card className="shadow-sm border-slate-200 overflow-hidden rounded-[2rem]">
+              <Card className="shadow-sm border-slate-200 overflow-hidden rounded-[2rem] bg-white">
                 <CardHeader className="bg-white border-b border-slate-100 flex flex-row items-center justify-between">
                   <CardTitle className="text-lg font-bold flex items-center gap-2">
                     <Plus className="w-5 h-5 text-sky-500" />
@@ -231,7 +228,7 @@ function JournalPage() {
                 ) : (
                   <div className="grid gap-4">
                     {entries?.map((entry) => (
-                      <Card key={entry.id} className="shadow-sm border-slate-200 hover:border-sky-100 transition-all group rounded-2xl">
+                      <Card key={entry.id} className="shadow-sm border-slate-200 hover:border-sky-100 transition-all group rounded-2xl bg-white">
                         <CardContent className="p-6">
                           <div className="flex items-start justify-between mb-4">
                             <div className="flex items-center gap-2 text-xs font-black text-sky-600 uppercase tracking-[0.15em]">
@@ -258,9 +255,9 @@ function JournalPage() {
                 <CardHeader className="bg-sky-500 text-white pt-8 px-8">
                   <div className="flex items-center gap-2 mb-2">
                     <Brain className="w-5 h-5" />
-                    <CardTitle className="text-lg font-bold">Latest AI Analysis</CardTitle>
+                    <CardTitle className="text-lg font-bold italic">Latest AI Analysis</CardTitle>
                   </div>
-                  <p className="text-xs text-sky-100 opacity-80 uppercase tracking-widest font-bold">Deep Emotional Extract</p>
+                  <p className="text-xs text-sky-100 opacity-80 uppercase tracking-widest font-bold">Deep Emotional Extraction</p>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
                   {!analysis ? (
@@ -299,7 +296,7 @@ function JournalPage() {
                       <div className="space-y-4 pt-4 border-t border-slate-50">
                         <h4 className="text-xs font-black uppercase text-sky-600 tracking-widest flex items-center gap-2">
                           <Sparkles className="w-3 h-3" />
-                          AI Prescriptions
+                          Supportive Guidance
                         </h4>
                         <div className="space-y-3">
                           {analysis.suggestions.map((suggestion, idx) => (

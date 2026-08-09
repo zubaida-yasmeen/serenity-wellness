@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -7,10 +8,9 @@ import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBl
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Droplets, Wind, Book, Monitor, Dumbbell, Sparkles, Trophy, Loader2, ArrowRight } from 'lucide-react';
+import { Droplets, Wind, Book, Monitor, Dumbbell, Sparkles, Trophy, Loader2, ArrowRight, Lightbulb } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
 
@@ -46,15 +46,10 @@ function HabitTracker() {
 
   const { data: logs, isLoading } = useCollection(habitLogsQuery);
 
-  const todayLog = useMemo(() => {
-    return logs?.find(log => isSameDay(new Date(log.timestamp), new Date()));
-  }, [logs]);
-
   const stats = useMemo(() => {
-    if (!logs) return { streaks: 0, completionRate: 0 };
-    // Simple mock logic for streaks/rate
+    if (!logs || logs.length === 0) return { streaks: 0, completionRate: 0 };
     const count = logs.length;
-    return { streaks: count, completionRate: count * 15 };
+    return { streaks: count, completionRate: Math.round((count / 7) * 100) };
   }, [logs]);
 
   const handleSaveHabit = async () => {
@@ -90,8 +85,8 @@ function HabitTracker() {
         <div className="max-w-4xl mx-auto space-y-8">
           <header className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Habit Tracker</h1>
-              <p className="text-slate-500">Consistency is the key to mental clarity.</p>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight italic">Habit Tracker</h1>
+              <p className="text-slate-500">Consistent actions build mental clarity.</p>
             </div>
             <div className="flex gap-2">
                <div className="bg-amber-50 text-amber-600 px-4 py-2 rounded-2xl border border-amber-100 flex items-center gap-2 shadow-sm font-bold">
@@ -144,7 +139,7 @@ function HabitTracker() {
                 <Button 
                   onClick={handleSaveHabit} 
                   disabled={isSubmitting}
-                  className="w-full bg-sky-500 hover:bg-sky-600 text-white rounded-xl h-12 font-bold shadow-lg shadow-sky-100 mt-4"
+                  className="w-full bg-sky-500 hover:bg-sky-600 text-white rounded-xl h-12 font-bold shadow-lg shadow-sky-100 mt-4 transition-all"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Log Daily Progress"}
                 </Button>
@@ -154,18 +149,20 @@ function HabitTracker() {
             <div className="space-y-6">
               <Card className="shadow-sm border-slate-200 rounded-[2rem] bg-indigo-600 text-white overflow-hidden relative">
                 <div className="absolute top-0 right-0 p-8 opacity-10">
-                  <Droplets className="w-32 h-32" />
+                  <Lightbulb className="w-32 h-32" />
                 </div>
                 <CardHeader>
-                  <CardTitle className="text-lg font-bold">AI Consistency Insight</CardTitle>
+                  <CardTitle className="text-lg font-bold">Wellness Insight</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 relative z-10">
                   <p className="text-indigo-100 leading-relaxed italic">
-                    "Users who log hydration and meditation daily report a 40% higher average mood score. Keep it up!"
+                    Small, daily habits like hydration and regular physical activity are strongly associated with improved focus and energy levels.
                   </p>
-                  <Button variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20 w-full rounded-xl">
-                    View Habit Analytics
-                    <ArrowRight className="ml-2 w-4 h-4" />
+                  <Button asChild variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20 w-full rounded-xl">
+                    <Link href="/insights">
+                      View Pattern Analytics
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -175,18 +172,29 @@ function HabitTracker() {
                   <Trophy className="w-3 h-3 text-amber-500" />
                   Recent History
                 </h3>
-                {logs?.map((log, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                    <div className="text-xs font-bold text-slate-500 uppercase">
-                      {format(new Date(log.timestamp), 'EEEE, MMM d')}
-                    </div>
-                    <div className="flex gap-2">
-                      {log.meditation && <div className="w-2 h-2 bg-emerald-400 rounded-full" title="Meditation" />}
-                      {log.exercise && <div className="w-2 h-2 bg-sky-400 rounded-full" title="Exercise" />}
-                      {log.reading && <div className="w-2 h-2 bg-indigo-400 rounded-full" title="Reading" />}
-                    </div>
+                {isLoading ? (
+                  <div className="flex justify-center p-8"><Loader2 className="animate-spin text-slate-200" /></div>
+                ) : logs?.length === 0 ? (
+                  <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+                    <p className="text-xs text-slate-400 italic">No history found. Start your first log today!</p>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-3">
+                    {logs?.map((log, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-100 shadow-sm animate-in fade-in slide-in-from-right-2 duration-300" style={{ animationDelay: `${i * 50}ms` }}>
+                        <div className="text-xs font-bold text-slate-500 uppercase">
+                          {format(new Date(log.timestamp), 'EEEE, MMM d')}
+                        </div>
+                        <div className="flex gap-2">
+                          {log.meditation && <div className="w-2 h-2 bg-emerald-400 rounded-full" title="Meditation" />}
+                          {log.exercise && <div className="w-2 h-2 bg-sky-400 rounded-full" title="Exercise" />}
+                          {log.reading && <div className="w-2 h-2 bg-indigo-400 rounded-full" title="Reading" />}
+                          {log.waterIntake > 0 && <div className="w-2 h-2 bg-blue-400 rounded-full" title="Hydration" />}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

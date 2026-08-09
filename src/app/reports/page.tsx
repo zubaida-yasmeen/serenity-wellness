@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import withAuth from '@/components/auth/withAuth';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
@@ -24,6 +24,12 @@ function WellnessReport() {
   const { user } = useUser();
   const firestore = useFirestore();
   const reportRef = useRef<HTMLDivElement>(null);
+  const [documentId, setDocumentId] = useState('');
+
+  useEffect(() => {
+    // Generate document ID only on the client to avoid hydration errors
+    setDocumentId(Math.random().toString(36).substring(7).toUpperCase());
+  }, []);
 
   const userRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -53,8 +59,8 @@ function WellnessReport() {
         <div className="max-w-4xl mx-auto space-y-8">
           <header className="flex items-center justify-between no-print">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Official Records</h1>
-              <p className="text-slate-500">Wellness screening history and performance analysis.</p>
+              <h1 className="text-3xl font-bold text-slate-900 italic">Official Records</h1>
+              <p className="text-slate-500">Wellness screening history and pattern informatics.</p>
             </div>
             <div className="flex gap-2">
               <Button variant="outline" className="rounded-xl border-slate-200" onClick={handlePrint}>
@@ -69,7 +75,7 @@ function WellnessReport() {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-slate-100 pb-8">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 bg-sky-500 rounded-2xl text-white">
+                  <div className="p-3 bg-sky-500 rounded-2xl text-white shadow-lg">
                     <Flower2 className="w-8 h-8" />
                   </div>
                   <div>
@@ -124,11 +130,11 @@ function WellnessReport() {
                     <Brain className="w-5 h-5 text-sky-500" />
                     <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">ML Risk Indication</h3>
                   </div>
-                  <div className="p-6 bg-slate-900 text-white rounded-3xl space-y-2">
+                  <div className="p-6 bg-slate-900 text-white rounded-3xl space-y-2 shadow-2xl">
                     <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Latest Pattern Classification</p>
                     <p className="text-3xl font-black italic">{assessments?.[0]?.prediction?.riskLevel || 'N/A'}</p>
                     <p className="text-xs text-slate-400 font-medium italic mt-2">
-                      Model Version: {assessments?.[0]?.prediction?.modelVersion || 'v1.0'}
+                      Model Version: {assessments?.[0]?.prediction?.modelVersion || 'GSHS-JAIPUR-2022-LR-L2-v1'}
                     </p>
                   </div>
                 </div>
@@ -138,10 +144,10 @@ function WellnessReport() {
                     <FileText className="w-5 h-5 text-sky-500" />
                     <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">Pattern Summary</h3>
                   </div>
-                  <div className="p-6 border border-slate-200 rounded-3xl">
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                      The subject's screening history reflects historical engagement with the behavioral model. 
-                      Estimated risk score is based on cross-sectional GSHS Jaipur 2022 dataset parameters.
+                  <div className="p-6 border border-slate-200 rounded-3xl bg-slate-50/50">
+                    <p className="text-xs text-slate-600 leading-relaxed font-medium italic">
+                      The subject's screening history reflects engagement with behavior-pattern modeling. 
+                      Estimated scores are derived from deterministic patterns in the GSHS Jaipur 2022 dataset and do not represent a clinical diagnosis.
                     </p>
                   </div>
                 </div>
@@ -152,11 +158,11 @@ function WellnessReport() {
                  <div className="flex items-start gap-3 text-rose-500">
                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                    <p className="text-[9px] font-bold uppercase leading-relaxed">
-                     Medical Disclaimer: This report is a wellness screening-pattern indication based on standardized survey responses. It is NOT a clinical diagnosis or medical record.
+                     Medical Disclaimer: This report is a wellness screening-pattern indication based on standardized survey responses. It is NOT a clinical diagnosis, medical record, or psychiatric assessment.
                    </p>
                  </div>
                  <div className="flex justify-between items-center opacity-50">
-                    <p className="text-[8px] font-black uppercase tracking-widest">Document ID: {Math.random().toString(36).substring(7).toUpperCase()}</p>
+                    <p className="text-[8px] font-black uppercase tracking-widest">Document ID: {documentId}</p>
                     <div className="flex gap-4">
                        <Badge variant="outline" className="text-[8px] uppercase">Internal Reference</Badge>
                        <Badge variant="outline" className="text-[8px] uppercase">GSHS-v01</Badge>
