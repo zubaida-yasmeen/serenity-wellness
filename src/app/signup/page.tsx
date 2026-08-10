@@ -46,7 +46,7 @@ export default function SignupPage() {
         const userRef = doc(firestore, 'users', credential.user.uid);
         setDocumentNonBlocking(userRef, {
           fullName,
-          displayName: fullName, // Preserve existing component compatibility
+          displayName: fullName,
           email,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -56,14 +56,15 @@ export default function SignupPage() {
       }
 
       toast({
-        title: "Check your email",
-        description: "We've sent a verification link to your inbox.",
+        title: "Account Created",
+        description: "Please check your email inbox and spam folder for a verification link.",
       });
       router.push('/verify-email');
     } catch (error: any) {
       let message = "An error occurred during signup.";
-      if (error.code === 'auth/email-already-in-use') message = "This email is already registered.";
+      if (error.code === 'auth/email-already-in-use') message = "This email is already registered. Try logging in instead.";
       if (error.code === 'auth/invalid-email') message = "Please enter a valid email address.";
+      if (error.code === 'auth/weak-password') message = "The password is too weak. Try adding more numbers or symbols.";
 
       toast({
         variant: "destructive",
