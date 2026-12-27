@@ -1,19 +1,19 @@
-# **App Name**: RecycleVision
+# Serenity Wellness — Product Blueprint
 
-## Core Features:
+## Product vision
+A privacy-conscious, non-diagnostic adolescent wellness-support platform combining structured self-reflection, personal wellbeing tools and supportive information.
 
-- Real-time Object Detection: Utilize a pre-trained object detection model to identify and classify objects in real-time from the webcam stream. Classify objects into recyclable categories (paper, plastic, metal, glass) or non-recyclable/organic waste.
-- Webcam Streaming: Stream video from the user's webcam to the web application for real-time processing.
-- Bounding Box Visualization: Display bounding boxes around detected objects in the video stream, along with their predicted class labels. Bounding boxes match the color of their associated categories, and update their color as certainty increases during prediction with the object detection tool.
-- Simulated Robot Arm Animation: Trigger an animation of a simulated robot arm that picks up the identified object and drops it into the corresponding recycling bin based on the classification.
-- Hardware Signaling (Optional): Implement an optional feature to send a signal to a Raspberry Pi to activate an LED or buzzer, indicating the object's classification (recyclable vs. non-recyclable/organic).
+## Core capabilities
+- Account registration, sign-in and protected user experience.
+- Structured assessment using documented GSHS-derived response mappings.
+- Deterministic ML wellness pattern indication with clear limitations.
+- Dashboard and longitudinal presentation of user-entered wellness activity.
+- Journaling, mood/habit tracking and calendar-style interaction.
+- Supportive AI explanations that do not change deterministic model results.
+- Support information and trusted-adult/professional signposting.
+- Administrative views with narrowly scoped access controls.
 
-## Style Guidelines:
+## Design and safety principles
+Use accessible responsive design, calm non-stigmatizing language, explicit non-diagnostic disclaimers, minimal sensitive-data retention, tested authorization, keyboard navigation, readable contrast and clear loading/error/empty states. Never claim suicide prediction or clinical risk detection.
 
-- Primary color: Teal (#008080) to evoke nature, environmental friendliness, and cleanliness.
-- Background color: Light gray (#F0F0F0), very slightly tinted toward teal.
-- Accent color: Yellow-orange (#FFA500), an analogous color which will make CTAs and bounding boxes grab attention without overwhelming the user.
-- Body and headline font: 'Inter' (sans-serif) for a clean, modern and readable interface.
-- Use clear, recognizable icons for different types of recyclable materials and bins.
-- A clean, intuitive layout that separates the live webcam stream from the animation and classification results.
-- Smooth, engaging animations for the robot arm movement, reinforcing the interactive nature of the application.
+See SYSTEM_ARCHITECTURE.md, DATASET_DOCUMENTATION.md and MODEL_CARD.md.
